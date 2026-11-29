@@ -76,14 +76,76 @@
 # 63.6%
 
 
+from typing import List
+from itertools import product
+import traceback
+
+
 class Solution:
     def ladder_length(self, beginWord: str, endWord: str, wordList: List[str]) -> int:
+        pass
 
 
 sol = Solution()
-beginWord, endWord, wordList = "cat", "sag", ["bat","bag","sag","dag","dot"] # Output 4
-# beginWord, endWord, wordList = "cat", "sag", ["bat","bag","sat","dag","dot"] # Output 0
 
+# run from the repo root: python3 -m graph.word_ladder
+# (beginWord, endWord, wordList, expected). The count includes beginWord and endWord,
+# so "cat" -> "bat" -> "bag" -> "sag" is 4. 0 means endWord can't be reached.
 
+# 100 ten-letter words in one long chain, each one letter away from the next and no shortcuts:
+# every step bumps the next position (wrapping around) up by one letter
+def chain():
+    w = list("aaaaaaaaaa")
+    words = []
+    for i in range(100):
+        k = i % 10
+        w[k] = chr(ord(w[k]) + 1)
+        words.append("".join(w))
+    return words
+chain_words = chain()
 
-print(sol.ladder_length(beginWord, endWord, wordList))
+# every 3-letter word made of a, b, c, d (64 words): lots of routes, shortest is 3 changes
+grid_words = ["".join(t) for t in product("abcd", repeat=3)]
+
+# 100 words that are each one letter away from the start word
+star_words = []
+for pos in range(10):
+    for ch in "bcdefghijk":
+        star_words.append("a" * pos + ch + "a" * (9 - pos))
+
+tests = [
+    ("cat", "sag", ["bat","bag","sag","dag","dot"], 4),                     # example 1
+    ("cat", "sag", ["bat","bag","sat","dag","dot"], 0),                     # example 2: "sag" isn't in the list
+    ("hit", "cog", ["hot","dot","dog","lot","log","cog"], 5),               # hit -> hot -> dot -> dog -> cog
+    ("hit", "cog", ["hot","dot","dog","lot","log"], 0),                     # same, but "cog" is missing
+    ("hot", "dot", ["dot"], 2),                                             # one change
+    ("a", "c", ["a","b","c"], 2),                                           # one-letter words: a -> c directly
+    ("hot", "dog", ["hot","dog","dot"], 3),                                 # beginWord is also in the list
+    ("ab", "cd", ["cd"], 0),                                                # two letters differ: no single step
+    ("ab", "ba", ["bb","ba"], 3),                                           # ab -> bb -> ba
+    ("hit", "cog", ["hot","dot","dog","cog","hig","hog"], 4),               # a shorter route exists: hit -> hot -> hog -> cog
+    ("aaa", "ccc", ["aab","abb","bbb","bbc","bcc","ccc","aac","acc"], 4),   # long route (6 steps) vs short route: aaa -> aac -> acc -> ccc
+    ("lost", "cost", ["most","fist","lust","cost"], 2),                     # end is one change away, ignore the rest
+    ("talk", "tail", ["tall","tail","balk","ball","tale"], 3),              # talk -> tall -> tail; balk/ball are a dead end
+    ("aaa", "ddd", grid_words, 4),                                          # 64 words, many routes: shortest is 3 changes
+    ("aaaaaaaaaa", chain_words[-1], chain_words, 101),                      # max list, one long 100-step chain
+    ("aaaaaaaaaa", chain_words[-1], chain_words[:50] + chain_words[51:], 0),  # same chain with one word removed
+    ("aaaaaaaaaa", "aaaaakaaaa", star_words, 2),                            # 100 words all one step from the start
+    ("aaaaaaaaaa", "zzzzzzzzzz", star_words, 0),                            # end not in the list
+]
+
+def show(words):
+    return str(words) if len(words) <= 6 else f"[{len(words)} words]"
+
+passed = 0
+for begin, end, words, expected in tests:
+    try:
+        got = sol.ladder_length(begin, end, words[:])
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {begin} -> {end}, {show(words)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
