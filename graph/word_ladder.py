@@ -79,11 +79,56 @@
 from typing import List
 from itertools import product
 import traceback
+from collections import defaultdict, deque
 
 
 class Solution:
+    
+    def iter_bfs(self, bw, ew, wl):
+        def compare_word(w1, w2):
+            diff = 0
+            for i in range(len(w1)): # w1 and w2 are of same lengths always, per problem
+                if w1[i] != w2[i]:
+                    diff += 1
+            
+            return diff == 1
+    
+        if bw not in wl:
+            wl.append(bw)
+
+        adj = defaultdict(list)
+
+        for i in range(len(wl)):
+            for j in range(i+1, len(wl)):
+                if compare_word(wl[i], wl[j]):
+                    adj[wl[i]].append(wl[j])
+                    adj[wl[j]].append(wl[i])
+
+        q = deque([bw])
+        visited = set()
+        count = 0
+
+        while q:
+            count += 1
+            for i in range(len(q)):
+                cw = q.popleft() # cw is current word
+
+                if cw in visited:
+                    continue
+
+                visited.add(cw)
+
+                if cw == ew:
+                    return count
+                
+                q.extend(adj[cw])
+        
+        return 0
+
+
+
     def ladder_length(self, beginWord: str, endWord: str, wordList: List[str]) -> int:
-        pass
+        return self.iter_bfs(beginWord, endWord, wordList)
 
 
 sol = Solution()
