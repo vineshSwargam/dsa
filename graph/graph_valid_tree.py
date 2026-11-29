@@ -84,11 +84,51 @@
 
 from typing import List
 import traceback
+from collections import deque, defaultdict
 
 
 class Solution:
+    def using_iter_dfs(self, n, edges):
+        if not edges:
+            if n <= 1:
+                return True
+            else:
+                return False
+
+        if n-1 != len(edges): # fewer means not one component, greater means cycles
+            return False
+
+        adj = defaultdict(list)
+
+        for p, c in edges:
+            adj[p].append(c)
+            adj[c].append(p)
+
+        # print(adj)
+        
+        st = [(0, -1)]
+        visited = {0}
+
+        # [1,2], [0,1]
+        # {1: [2, 0], 2: [1], 0: [1]}
+        while st:
+            node, par = st.pop() # node, parent
+            
+            for nbr in adj[node]:
+                if nbr == par:
+                    continue
+
+                if nbr in visited: # cycle detected
+                    return False
+            
+                visited.add(nbr)
+                st.append((nbr, node))
+                nodes += 1
+        
+        return len(visited) == n
+
     def valid_tree(self, n: int, edges: List[List[int]]) -> bool:
-        pass
+        return self.using_iter_dfs(n, edges)
 
 
 sol = Solution()
@@ -120,6 +160,12 @@ tests = [
     (4, [[0,1],[1,2],[2,3]], True),                        # a straight line
     (4, [[3,2],[2,1],[1,0]], True),                        # the same line, edges listed backwards
     (5, [[0,1],[0,2],[0,3],[0,4]], True),                  # star
+
+    (3, [[1,2],[0,1]], True),                              # 0-1-2, but the edge to 0 comes last
+    (3, [[0,1],[2,0]], True),                              # 1-0-2, the second edge is written 2 -> 0
+    (4, [[0,1],[2,3],[1,2]], True),                        # a line whose middle edge is listed last
+    (5, [[3,4],[1,2],[0,1],[2,3]], True),                  # a line with edges in a shuffled order
+
     (4, [[0,1],[2,3]], False),                             # two separate pieces
     (4, [[0,1],[1,2],[2,0]], False),                       # 3 edges for 4 nodes (looks right) but a loop and node 3 alone
     (5, [[0,1],[1,2],[2,0],[3,4]], False),                 # 4 edges for 5 nodes, but a loop and two pieces
