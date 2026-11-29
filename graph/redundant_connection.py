@@ -1,0 +1,93 @@
+# Redundant Connection
+# Medium
+# Topics
+# Company Tags
+# Hints
+
+# You are given a connected undirected graph with n nodes labeled from 1 to n. Initially, it contained no cycles and consisted of n-1 edges.
+
+# We have now added one additional edge to the graph. The edge has two different vertices chosen from 1 to n, and was not an edge that previously existed in the graph.
+
+# The graph is represented as an array edges of length n where edges[i] = [ai, bi] represents an edge between nodes ai and bi in the graph.
+
+# Return an edge that can be removed so that the graph is still a connected non-cyclical graph. If there are multiple answers, return the edge that appears last in the input edges.
+
+
+
+
+# Example 1:
+
+# Input: edges = [[1,2],[1,3],[3,4],[2,4]]
+
+# Output: [2,4]
+
+
+
+# Example 2:
+
+# Input: edges = [[1,2],[1,3],[1,4],[3,4],[4,5]]
+
+# Output: [3,4]
+
+
+
+# Constraints:
+
+# n == edges.length
+# 3 <= n <= 1000
+# 1 <= edges[i][0] < edges[i][1] <= edges.length
+# There are no repeated edges and no self-loops in the input.
+
+
+
+# Topics
+
+# Depth-First Search Breadth-First Search Union Find Graph Theory
+
+
+# Recommended Time & Space Complexity
+
+# You should aim for a solution as good or better than O(V + E) time and O(V + E) space, where V is the number vertices and E is the number of edges in the graph.
+
+
+
+# Hint 1
+
+# There will be only one edge that creates the cycle in the given problem. Why? Because the graph is initially acyclic, and a cycle is formed only after adding one extra edge that was not present in the graph initially. Can you think of an algorithm that helps determine whether the current connecting edge forms a cycle? Perhaps a component-oriented algorithm?
+
+
+
+# Hint 2
+
+# We can use the Union-Find (DSU) algorithm to create the graph from the given edges. While connecting the edges, if we fail to connect any edge, it means this is the redundant edge, and we return it. How would you implement this?
+
+
+
+# Hint 3
+
+# We create an instance of the DSU object and traverse through the given edges. For each edge, we attempt to connect the nodes using the union function. If the union function returns false, indicating that the current edge forms a cycle, we immediately return that edge.
+
+
+
+# Company Tags
+
+# Please upgrade to NeetCode Pro to view company tags.
+
+# Seen this question in a real interview?
+# Yes
+# No
+# Acceptance Rate
+# 66.7%
+
+
+class Solution:
+    def find_redundant_connection(self, edges: List[List[int]]) -> List[int]:
+
+
+sol = Solution()
+edges = [[1,2],[1,3],[3,4],[2,4]] # Output [2,4]
+# edges = [[1,2],[1,3],[1,4],[3,4],[4,5]] # Output [3,4]
+
+
+
+print(sol.find_redundant_connection(edges))
