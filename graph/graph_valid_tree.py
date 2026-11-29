@@ -123,7 +123,6 @@ class Solution:
             
                 visited.add(nbr)
                 st.append((nbr, node))
-                nodes += 1
         
         return len(visited) == n
 

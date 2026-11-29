@@ -91,6 +91,32 @@ class Solution:
     def using_iter_dfs(self, n, edges):
         adj = defaultdict(list)
 
+        for c, d in edges:
+            adj[c].append(d)
+            adj[d].append(c)
+
+        visited = set()
+        comps = 0
+
+        for node in range(n):
+            if node in visited:
+                continue
+
+            st = [node]
+            visited.add(node)
+            comps += 1
+            
+            while st:
+                ch = st.pop()
+                for grc in adj[ch]:
+                    if grc in visited: # cycle
+                        continue
+                    visited.add(grc)
+                    st.append(grc)
+
+        return comps
+    
+
     def count_components(self, n: int, edges: List[List[int]]) -> int:
         return self.using_iter_dfs(n, edges)
 
