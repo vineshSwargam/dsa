@@ -82,14 +82,71 @@
 # 53.5%
 
 
+from typing import List
+import traceback
+
+
 class Solution:
     def valid_tree(self, n: int, edges: List[List[int]]) -> bool:
+        pass
 
 
 sol = Solution()
-n, edges = 5, [[0,1],[0,2],[0,3],[1,4]] # Output true
-# n, edges = 5, [[0,1],[1,2],[2,3],[1,3],[1,4]] # Output false
 
+# run from the repo root: python3 -m graph.graph_valid_tree
+# (n, edges, expected). Edges go both ways: [0, 1] joins 0 and 1.
+# A valid tree: every node is connected, and there is no loop.
 
+N = 2000
+line_2000 = [[i, i + 1] for i in range(N - 1)]                      # 0-1-2-...-1999
+line_closed = line_2000 + [[N - 1, 0]]                               # the same line with its ends joined: a loop
+line_broken = line_2000[:1000] + line_2000[1001:]                    # one edge missing: two pieces
+star_2000 = [[0, i] for i in range(1, N)]                            # node 0 joined to everyone
+binary_2000 = [[(i - 1) // 2, i] for i in range(1, N)]               # each node i hangs under (i - 1) // 2
+# 1999 edges (exactly n - 1), but nodes 0..1998 form one big loop and node 1999 is left alone
+loop_plus_alone = [[i, i + 1] for i in range(N - 2)] + [[N - 2, 0]]
+# 100 nodes, every pair joined: 4950 edges, loops everywhere
+complete_100 = [[a, b] for a in range(100) for b in range(a + 1, 100)]
 
-print(sol.valid_tree(n, edges))
+tests = [
+    (5, [[0,1],[0,2],[0,3],[1,4]], True),                  # example 1
+    (5, [[0,1],[1,2],[2,3],[1,3],[1,4]], False),           # example 2: 1-2-3 is a loop
+    (1, [], True),                                         # one node on its own is a tree
+    (2, [], False),                                        # two nodes, not joined
+    (2, [[0,1]], True),                                    # two nodes, one edge
+    (2, [[1,0]], True),                                    # same edge, written the other way round
+    (3, [[0,1]], False),                                   # node 2 is left out
+    (3, [[0,1],[1,2],[2,0]], False),                       # triangle: a loop
+    (4, [[0,1],[1,2],[2,3]], True),                        # a straight line
+    (4, [[3,2],[2,1],[1,0]], True),                        # the same line, edges listed backwards
+    (5, [[0,1],[0,2],[0,3],[0,4]], True),                  # star
+    (4, [[0,1],[2,3]], False),                             # two separate pieces
+    (4, [[0,1],[1,2],[2,0]], False),                       # 3 edges for 4 nodes (looks right) but a loop and node 3 alone
+    (5, [[0,1],[1,2],[2,0],[3,4]], False),                 # 4 edges for 5 nodes, but a loop and two pieces
+    (4, [[0,1],[0,2],[0,3],[1,2]], False),                 # one edge too many
+    (6, [[0,1],[0,2],[1,3],[1,4],[2,5]], True),            # a branching tree
+    (6, [[0,1],[0,2],[1,3],[1,4],[2,5],[4,5]], False),     # the same tree with one extra edge across it
+    (N, line_2000, True),                                  # max nodes, one long line: deep recursion
+    (N, line_closed, False),                               # max nodes, the line's ends joined
+    (N, line_broken, False),                               # max nodes, one edge missing
+    (N, star_2000, True),                                  # max nodes, star
+    (N, binary_2000, True),                                # max nodes, branching tree
+    (N, loop_plus_alone, False),                           # n - 1 edges, but a big loop and one node alone
+    (100, complete_100, False),                            # 4950 edges, everything joined to everything
+]
+
+def show(edges):
+    return str(edges) if len(edges) <= 6 else f"[{len(edges)} edges]"
+
+passed = 0
+for n, edges, expected in tests:
+    try:
+        got = sol.valid_tree(n, [e[:] for e in edges])
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  n={n}, {show(edges)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
