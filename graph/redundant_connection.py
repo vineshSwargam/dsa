@@ -87,21 +87,32 @@ import traceback
 
 
 class Solution:
-    
+    def using_iter_dfs(self, edges):
+        adj = defaultdict(set)
 
-        # st = [(0, -1)]
-        # visited = {0}
+        def can_reach(x, y, adj):
+            # print('Checking -', x, y)
+            st = [x]
+            visited = {x}
 
-        # while st:
-        #     ch, p = st.pop()
+            while st:
+                ch = st.pop()
+                if ch == y:
+                    return True
 
-        #     for grc in adj[ch]:
-        #         if grc == p:
-        #             continue
-        #         if grc in visited: # cycle found
-        #             continue
-        #         visited.add(grc)
-        #         st.append((grc, ch))
+                for grc in adj[ch]:
+                    if grc in visited: # cycle found
+                        continue
+                    visited.add(grc)
+                    st.append((grc, ch))
+            
+            return False
+
+        for p, c in edges:
+            if can_reach(p, c, adj):
+                return [p, c]
+            adj[p].add(c)
+            adj[c].add(p)
 
 
 
