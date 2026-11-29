@@ -80,15 +80,70 @@
 # Acceptance Rate
 # 65.9%
 
+from collections import defaultdict
+
+from typing import List
+from collections import defaultdict, deque
+import traceback
+
 
 class Solution:
+    def using_iter_dfs(self, n, edges):
+        adj = defaultdict(list)
+
     def count_components(self, n: int, edges: List[List[int]]) -> int:
+        return self.using_iter_dfs(n, edges)
 
 
 sol = Solution()
-n, edges = 5, [[0,1],[1,2],[3,4]] # Output 2
-# n, edges = 5, [[0,1],[1,2],[2,3],[3,4]] # Output 1
 
+# run from the repo root: python3 -m graph.number_of_connected_components_in_an_undirected_graph
+# (n, edges, expected). Edges go both ways: [0, 1] joins 0 and 1.
+# A node that appears in no edge is a component on its own.
 
+N = 2000
+line_2000 = [[i, i + 1] for i in range(N - 1)]                               # 0-1-2-...-1999: one piece
+line_2000_backwards = [[b, a] for a, b in reversed(line_2000)]                # same line, edges flipped and listed last-first
+pairs_2000 = [[2 * i, 2 * i + 1] for i in range(N // 2)]                      # 0-1, 2-3, 4-5, ...: 1000 pieces
+two_lines = [[i, i + 1] for i in range(999)] + [[i, i + 1] for i in range(1000, 1999)]   # 0..999 and 1000..1999
+star_2000 = [[N - 1, i] for i in range(N - 1)]                                # node 1999 joined to everyone
+dense_100 = [[a, b] for a in range(100) for b in range(a + 1, 100)]           # first 100 nodes all joined (4950 edges), 1900 alone
 
-print(sol.count_components(n, edges))
+tests = [
+    (5, [[0,1],[1,2],[3,4]], 2),                           # example 1
+    (5, [[0,1],[1,2],[2,3],[3,4]], 1),                     # example 2
+    (2, [[0,1]], 1),                                       # two nodes, one edge
+    (2, [[1,0]], 1),                                       # same edge, written the other way round
+    (3, [[0,1]], 2),                                       # node 2 is in no edge: it's a piece by itself
+    (5, [[1,2]], 4),                                       # nodes 0, 3, 4 are each alone
+    (4, [[0,1],[1,2],[2,0]], 2),                           # a loop is still one piece, plus node 3
+    (6, [[0,1],[2,3],[4,5]], 3),                           # three separate pairs
+    (4, [[0,1],[2,3],[0,3]], 1),                           # two pairs joined by the last edge
+    (6, [[0,1],[2,3],[4,5],[1,2],[3,4]], 1),               # three pairs, later edges join them all
+    (5, [[3,4],[1,2],[0,1],[2,3]], 1),                     # a line with edges in a shuffled order
+    (5, [[0,1],[0,2],[0,3],[0,4]], 1),                     # star
+    (7, [[0,1],[0,2],[3,4],[5,6],[6,4]], 2),               # {0,1,2} and {3,4,5,6}
+    (N, line_2000, 1),                                     # max nodes, one long line: deep recursion
+    (N, line_2000_backwards, 1),                           # max nodes, the same line listed backwards
+    (N, [[0, 1]], N - 1),                                  # max nodes, one edge: 1999 pieces
+    (N, pairs_2000, N // 2),                               # max nodes, 1000 separate pairs
+    (N, two_lines, 2),                                     # max nodes, two long lines
+    (N, star_2000, 1),                                     # max nodes, star around the last node
+    (N, dense_100, 1901),                                  # 4950 edges in one group, 1900 nodes alone
+]
+
+def show(edges):
+    return str(edges) if len(edges) <= 6 else f"[{len(edges)} edges]"
+
+passed = 0
+for n, edges, expected in tests:
+    try:
+        got = sol.count_components(n, [e[:] for e in edges])
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  n={n}, {show(edges)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
