@@ -80,14 +80,87 @@
 # 66.7%
 
 
+from typing import List
+from collections import defaultdict
+import random
+import traceback
+
+
 class Solution:
+    
+
+        # st = [(0, -1)]
+        # visited = {0}
+
+        # while st:
+        #     ch, p = st.pop()
+
+        #     for grc in adj[ch]:
+        #         if grc == p:
+        #             continue
+        #         if grc in visited: # cycle found
+        #             continue
+        #         visited.add(grc)
+        #         st.append((grc, ch))
+
+
+
     def find_redundant_connection(self, edges: List[List[int]]) -> List[int]:
+        return self.using_iter_dfs(edges)
 
 
 sol = Solution()
-edges = [[1,2],[1,3],[3,4],[2,4]] # Output [2,4]
-# edges = [[1,2],[1,3],[1,4],[3,4],[4,5]] # Output [3,4]
 
+# run from the repo root: python3 -m graph.redundant_connection
+# (edges, expected). Nodes are 1..n and there are n edges: a tree plus one extra edge,
+# which makes exactly one loop. The answer is the loop edge that comes last in the input.
 
+N = 1000
+line = [[i, i + 1] for i in range(1, N)]                         # 1-2-3-...-1000
+# the line's ends joined at the end: one 1000-node loop, and the last edge closes it
+big_loop = line + [[1, N]]
+# the same 1000 edges in a shuffled order: every edge is on the loop, so the answer is
+# simply whichever edge ends up last
+rng = random.Random(7)
+big_loop_shuffled = big_loop[:]
+rng.shuffle(big_loop_shuffled)
+# a short loop 998-999-1000 closed by an edge listed FIRST: the answer is the loop edge listed last
+late_close = [[N - 2, N]] + line
+# a short loop 1-2-3 near the start of a long line, closed by the very last edge
+early_loop = line + [[1, 3]]
+# star around node 1, plus [2,3] listed first: loop 1-2-3, and [1,3] is its last edge in the list
+star = [[2, 3]] + [[1, i] for i in range(2, N + 1)]
 
-print(sol.find_redundant_connection(edges))
+tests = [
+    ([[1,2],[1,3],[3,4],[2,4]], [2,4]),                     # example 1
+    ([[1,2],[1,3],[1,4],[3,4],[4,5]], [3,4]),               # example 2
+    ([[1,2],[1,3],[2,3]], [2,3]),                           # triangle
+    ([[1,2],[2,3],[1,3],[3,4]], [1,3]),                     # the last edge [3,4] is NOT on the loop
+    ([[1,2],[2,3],[3,4],[1,4],[1,5]], [1,4]),               # loop closes in the middle, one more edge after it
+    ([[1,4],[3,4],[1,3],[1,2],[4,5]], [1,3]),               # loop 1-4-3: [1,3] is its last edge in the list
+    ([[1,2],[3,4],[2,3],[4,5],[1,5]], [1,5]),               # [2,3] joins two nodes already seen, but they weren't connected yet
+    ([[1,2],[2,3],[3,4],[4,5],[3,5]], [3,5]),               # the loop doesn't touch node 1
+    ([[1,5],[2,5],[3,5],[4,5],[2,3]], [2,3]),               # star around node 5, extra edge between two leaves
+    ([[2,3],[1,2],[3,4],[1,4],[4,5]], [1,4]),               # loop 1-2-3-4, edges not in node order
+    (big_loop, [1, N]),                                     # max size, one 1000-node loop: deep recursion
+    (big_loop_shuffled, big_loop_shuffled[-1]),             # max size, same loop shuffled: everything is on it, so the last edge
+    (late_close, [N - 1, N]),                               # max size, loop 998-999-1000 closed by the FIRST edge
+    (early_loop, [1, 3]),                                   # max size, loop 1-2-3 closed by the last edge
+    (star, [1, 3]),                                         # max size, star with one extra edge listed first
+]
+
+def show(edges):
+    return str(edges) if len(edges) <= 6 else f"[{len(edges)} edges]"
+
+passed = 0
+for edges, expected in tests:
+    try:
+        got = sol.find_redundant_connection([e[:] for e in edges])
+        ok = list(got) == expected if isinstance(got, (list, tuple)) else False
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {show(edges)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
