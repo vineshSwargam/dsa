@@ -111,18 +111,76 @@
 # Output:
 # [null, 3, 3, 3, 5, 6]
 
+from typing import List
+from collections import deque
+import random
+import traceback
+
+
 class KthLargest:
 
     def __init__(self, k: int, nums: List[int]):
         self.q = deque(nums)
-        self.
+        self.st = []
 
 
     def add(self, val: int) -> int:
+        pass
 
 
-kth = KthLargest()
+# run from the repo root: python3 -m priority_queue_or_heap.kth_largest_element_in_a_stream
+# (k, nums, adds, expected). Each test makes a new KthLargest(k, nums), then calls add() for
+# each value in adds; expected is what each add() should return, in order.
 
+rng = random.Random(3)
+start = list(range(1000))                 # 0..999 in a shuffled order
+rng.shuffle(start)
+rising = list(range(1000, 11000))         # 10,000 adds, each bigger than everything so far
 
+# k = 1 means "the largest so far": random adds, so the answer is the running maximum
+rand_adds = [rng.randint(-1000, 1000) for _ in range(10000)]
+running_max, m = [], -10**9
+for v in rand_adds:
+    m = max(m, v)
+    running_max.append(m)
 
-print(kth.add())
+tests = [
+    (3, [1,2,3,3], [3,5,6,7,8], [3,3,3,5,6]),                 # example 1
+    (1, [], [5,3,10,-1], [5,5,10,10]),                       # k = 1, start empty: the largest so far
+    (3, [1,2], [3,4,0], [1,2,2]),                            # starts with fewer than k numbers
+    (2, [5,5,5], [5,4,6], [5,5,5]),                          # duplicates count separately
+    (2, [-1,-5,-3], [-2,-10,0], [-2,-2,-1]),                 # negative numbers
+    (3, [10,9,8], [1,2,3], [8,8,8]),                         # small adds never change the answer
+    (2, [1,2], [3,4,5], [2,3,4]),                            # every add is a new largest
+    (4, [4,3,2], [1,5], [1,2]),                              # exactly k numbers after the first add
+    (2, [7,1,9,3], [8], [8]),                                # nums aren't sorted
+    (1, [-1000], [1000,-1000], [1000,1000]),                 # value limits
+    (3, [1,1], [1,2,2,3], [1,1,1,2]),                        # duplicates, then bigger numbers push the answer up
+    (1000, start, rising, [v - 999 for v in rising]),        # max k, 10,000 adds that each push the answer up
+    (500, start, rising, [v - 499 for v in rising]),         # k = 500, same adds
+    (1000, start, [-1000] * 10000, [0] * 10000),             # 10,000 adds smaller than everything: the answer stays 0
+    (1, [], rand_adds, running_max),                         # 10,000 random adds, k = 1
+]
+
+def short(xs):
+    return str(xs) if len(xs) <= 8 else f"[{len(xs)} values]"
+
+passed = 0
+for k, nums, adds, expected in tests:
+    got, why = [], ""
+    try:
+        obj = KthLargest(k, nums[:])
+        for step, val in enumerate(adds):
+            got.append(obj.add(val))
+            if got[-1] != expected[step]:
+                why = f"  add({val}) was call #{step + 1}: got {got[-1]}, expected {expected[step]}"
+                break
+        ok = why == ""
+        shown = short(got)
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        ok, shown = False, f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})'
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  k={k}, nums={short(nums)}, adds={short(adds)} -> {shown}{why}")
+
+print(f"{passed}/{len(tests)} passed")
