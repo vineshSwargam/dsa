@@ -103,19 +103,15 @@ import traceback
 
 class Solution:
     def using_heap(self, stones):
-        heap = []
+        heap = [-s for s in stones]
         heapq.heapify(heap)
-        for st in stones:
-            heapq.heappush(heap, -st)
 
         while len(heap) > 1:
             x = -heapq.heappop(heap)
             y = -heapq.heappop(heap)
 
-            if x == y:
-                continue
-
-            heapq.heappush(heap, -(x-y))
+            if x != y:
+                heapq.heappush(heap, -(x-y))
 
         if len(heap):
             return -heap[0]
