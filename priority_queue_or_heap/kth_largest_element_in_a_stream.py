@@ -115,17 +115,27 @@ from typing import List
 from collections import deque
 import random
 import traceback
+import heapq
 
 
 class KthLargest:
 
     def __init__(self, k: int, nums: List[int]):
-        self.q = deque(nums)
-        self.st = []
+        self.k = k
+        self.heap = nums
+        heapq.heapify(self.heap) # because heapify returns none
 
+        while len(self.heap) > self.k:
+            heapq.heappop(self.heap)
 
     def add(self, val: int) -> int:
-        pass
+        if len(self.heap) == self.k:
+            heapq.heappushpop(self.heap, val)
+        else:
+            heapq.heappush(self.heap, val)
+        
+        return self.heap[0]
+    
 
 
 # run from the repo root: python3 -m priority_queue_or_heap.kth_largest_element_in_a_stream
