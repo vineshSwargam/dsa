@@ -72,14 +72,73 @@
 # 77.1%
 
 
+from typing import List
+import heapq
+import random
+import traceback
+
+
 class Solution:
+    def using_heap(self, nums, k):
+        heap = nums
+        heapq.heapify(heap)
+
+        while len(heap) > k:
+            heapq.heappop(heap)
+        
+        return heap[0]
+
     def find_kth_largest(self, nums: List[int], k: int) -> int:
+        return self.using_heap(nums, k)
 
 
 sol = Solution()
-nums, k = [2,3,1,5,4], 2 # Output 4
-# nums, k = [2,3,1,1,5,5,4], 3 # Output 4
 
+# run from the repo root: python3 -m priority_queue_or_heap.kth_largest_element_in_an_array
+# (nums, k, expected)
 
+rng = random.Random(11)
+# 10,000 numbers using every value from -1000 to 1000: -1000..995 appear 5 times, 996..1000 appear 4 times
+many = [(i % 2001) - 1000 for i in range(10000)]
+rng.shuffle(many)
+ascending = sorted(many)
+descending = ascending[::-1]
 
-print(sol.find_kth_largest(nums, k))
+tests = [
+    ([2,3,1,5,4], 2, 4),                        # example 1
+    ([2,3,1,1,5,5,4], 3, 4),                    # example 2: 5, 5, 4 - duplicates count
+    ([3,2,1,5,6,4], 2, 5),                      # LeetCode example 1
+    ([3,2,3,1,2,4,5,5,6], 4, 4),                # LeetCode example 2
+    ([1], 1, 1),                                # one number
+    ([5,5,5], 2, 5),                            # all the same: not "the 2nd distinct"
+    ([7,1,9,3], 1, 9),                          # k = 1: the largest
+    ([7,1,9,3], 4, 1),                          # k = length: the smallest
+    ([-1,-5,-3], 2, -3),                        # negative numbers
+    ([-1000,1000], 2, -1000),                   # value limits
+    ([1,2,3,4,5,6], 3, 4),                      # sorted smallest first
+    ([6,5,4,3,2,1], 3, 4),                      # sorted largest first
+    ([0,0,1,1,2,2], 5, 0),                      # pairs of duplicates
+    (many, 1, 1000),                            # 10,000 numbers: the largest
+    (many, 20, 996),                            # 1000..996 appear 4 times each = 20 numbers
+    (many, 21, 995),                            # the next one down
+    (many, 10000, -1000),                       # k = length: the smallest
+    (ascending, 5000, ascending[-5000]),        # 10,000 numbers already sorted
+    (descending, 5000, ascending[-5000]),       # 10,000 numbers sorted largest first
+    ([7] * 10000, 5000, 7),                     # 10,000 copies of one number
+]
+
+def show(nums):
+    return str(nums) if len(nums) <= 10 else f"[{len(nums)} numbers]"
+
+passed = 0
+for nums, k, expected in tests:
+    try:
+        got = sol.find_kth_largest(nums[:], k)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {show(nums)}, k={k} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
