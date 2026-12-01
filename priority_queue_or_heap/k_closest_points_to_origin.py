@@ -88,11 +88,22 @@ from typing import List
 import heapq
 import random
 import traceback
+from math import sqrt
 
 
 class Solution:
+    # (sqrt((x1 - x2)^2 + (y1 - y2)^2))
+    def using_heap(self, points, k):
+        heap = [ (-sqrt(pow(x, 2) + pow(y, 2)), x, y) for x, y in points ]
+        heapq.heapify(heap)
+
+        while len(heap) > k:
+            heapq.heappop(heap)
+        
+        return [ (a,b) for d, a, b in heap]
+        
     def k_closest(self, points: List[List[int]], k: int) -> List[List[int]]:
-        pass
+        return self.using_heap(points, k)
 
 
 sol = Solution()
