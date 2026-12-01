@@ -86,7 +86,7 @@ import traceback
 
 
 class Solution:
-    def using_heap(self, tasks, n):
+    def using_heap_round(self, tasks, n):
         freq = [0]*26
         for t in tasks:
             freq[ord(t)-65] += 1
@@ -115,9 +115,39 @@ class Solution:
 
         return cycles
 
+    
+    def using_heap_queue(self, tasks, n):
+        freq = [0]*26
+        for t in tasks:
+            freq[ord(t)-65] += 1
+        
+        heap = []
+        for f in freq:
+            if f > 0:
+                heap.append(-f)
+
+        heapq.heapify(heap)
+        q = deque([])
+
+        cycle = 0
+        while heap or q:
+            cycle += 1
+            if heap:
+                f = -heapq.heappop(heap)-1
+                if f > 0:
+                    q.append((f, cycle+n))
+            else:
+                cycle = q[0][1]
+            
+            if q and q[0][1] == cycle:
+                heapq.heappush(heap, -q.popleft()[0])
+
+        return cycle
+
 
     def least_interval(self, tasks: List[str], n: int) -> int:
-        return self.using_heap(tasks, n)
+        # return self.using_heap_round(tasks, n)
+        return self.using_heap_queue(tasks, n)
 
 
 sol = Solution()
