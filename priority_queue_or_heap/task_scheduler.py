@@ -86,8 +86,38 @@ import traceback
 
 
 class Solution:
+    def using_heap(self, tasks, n):
+        freq = [0]*26
+        for t in tasks:
+            freq[ord(t)-65] += 1
+        
+        heap = []
+        for f in freq:
+            if f > 0:
+                heap.append(-f)
+        heapq.heapify(heap)
+
+        cycles = 0
+        while heap:
+            batch = []
+            for _ in range(min(n+1, len(heap))):
+                batch.append(-heapq.heappop(heap))
+            
+            for c in batch:
+                c -= 1
+                if c > 0:
+                    heapq.heappush(heap, -c)
+            
+            if not heap:
+                cycles += len(batch)
+            else:
+                cycles += n+1 # counting idle cycles per n gap
+
+        return cycles
+
+
     def least_interval(self, tasks: List[str], n: int) -> int:
-        pass
+        return self.using_heap(tasks, n)
 
 
 sol = Solution()
@@ -122,7 +152,7 @@ tests = [
     (spread, 2, 10000),                                         # 10,000 tasks over 26 letters: never idle
     (half_a, 1, 10000),                                         # 5000 A's and 5000 others: A ? A ? ... no idles
     (mostly_a, 1, 11999),                                       # 6000 A's: other tasks run out, so idles appear
-    (spread, 100, 10000),                                       # many letters but a long cooldown
+    (spread, 100, 38800),                                       # only 26 letters but a cooldown of 100: idles again (384 gaps of 101 + 16)
 ]
 
 def show(tasks):
