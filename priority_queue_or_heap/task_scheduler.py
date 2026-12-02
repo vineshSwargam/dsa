@@ -78,14 +78,125 @@
 # 64.4%
 
 
+from typing import List
+from collections import Counter, deque
+import heapq
+import random
+import traceback
+
+
 class Solution:
+    def using_heap_round(self, tasks, n):
+        freq = [0]*26
+        for t in tasks:
+            freq[ord(t)-65] += 1
+        
+        heap = []
+        for f in freq:
+            if f > 0:
+                heap.append(-f)
+        heapq.heapify(heap)
+
+        cycles = 0
+        while heap:
+            batch = []
+            for _ in range(min(n+1, len(heap))):
+                batch.append(-heapq.heappop(heap))
+            
+            for c in batch:
+                c -= 1
+                if c > 0:
+                    heapq.heappush(heap, -c)
+            
+            if not heap:
+                cycles += len(batch)
+            else:
+                cycles += n+1 # counting idle cycles per n gap
+
+        return cycles
+
+    
+    def using_heap_queue(self, tasks, n):
+        freq = [0]*26
+        for t in tasks:
+            freq[ord(t)-65] += 1
+        
+        heap = []
+        for f in freq:
+            if f > 0:
+                heap.append(-f)
+
+        heapq.heapify(heap)
+        q = deque([])
+
+        cycle = 0
+        while heap or q:
+            cycle += 1
+            if heap:
+                f = -heapq.heappop(heap)-1
+                if f > 0:
+                    q.append((f, cycle+n))
+            else:
+                cycle = q[0][1]
+            
+            if q and q[0][1] == cycle:
+                heapq.heappush(heap, -q.popleft()[0])
+
+        return cycle
+
+
     def least_interval(self, tasks: List[str], n: int) -> int:
+        # return self.using_heap_round(tasks, n)
+        return self.using_heap_queue(tasks, n)
 
 
 sol = Solution()
-tasks, n = ["X","X","Y","Y"], 2 # Output 5
-# tasks, n = ["A","A","A","B","C"], 3 # Output 9
 
+# run from the repo root: python3 -m priority_queue_or_heap.task_scheduler
+# (tasks, n, expected)
 
+rng = random.Random(17)
+letters = [chr(ord("A") + i) for i in range(26)]
+spread = [letters[i % 26] for i in range(10000)]             # 10,000 tasks spread over all 26 letters
+rng.shuffle(spread)
+half_a = ["A"] * 5000 + [letters[1 + i % 25] for i in range(5000)]    # 5000 A's, 5000 of everything else
+rng.shuffle(half_a)
+mostly_a = ["A"] * 6000 + [letters[1 + i % 25] for i in range(4000)]  # 6000 A's: not enough others to fill the gaps
+rng.shuffle(mostly_a)
 
-print(sol.least_interval(tasks, n))
+tests = [
+    (["X","X","Y","Y"], 2, 5),                                  # example 1: X Y idle X Y
+    (["A","A","A","B","C"], 3, 9),                              # example 2
+    (["A","A","A","B","B","B"], 2, 8),                          # LeetCode: A B idle A B idle A B
+    (["A","A","A","B","B","B"], 0, 6),                          # n = 0: no cooldown, just the number of tasks
+    (["A","A","A","B","B","B"], 3, 10),                         # longer cooldown, more idles
+    (["A","C","A","B","D","B"], 1, 6),                          # enough variety: no idles
+    (["A"], 5, 1),                                              # one task: no waiting after the last one
+    (["A","A","A","A"], 2, 10),                                 # only one kind: A idle idle A idle idle A idle idle A
+    (["A","B","C","D","E","F"], 2, 6),                          # all different: no idles
+    (["A","A","A","B","B","B","C","C","C"], 2, 9),              # three letters tied for most: A B C A B C A B C
+    (["A","A","A","B","B","B","C","C","D","D"], 2, 10),         # the gaps fill up completely: no idles
+    (["A","A","B"], 1, 3),                                      # A B A
+    (["A","A","A"], 100, 203),                                  # max cooldown
+    (["A"] * 10000, 100, 1009900),                              # 10,000 of one task, max cooldown: 9999 gaps of 101 + 1
+    (spread, 2, 10000),                                         # 10,000 tasks over 26 letters: never idle
+    (half_a, 1, 10000),                                         # 5000 A's and 5000 others: A ? A ? ... no idles
+    (mostly_a, 1, 11999),                                       # 6000 A's: other tasks run out, so idles appear
+    (spread, 100, 38800),                                       # only 26 letters but a cooldown of 100: idles again (384 gaps of 101 + 16)
+]
+
+def show(tasks):
+    return "".join(tasks) if len(tasks) <= 12 else f"[{len(tasks)} tasks]"
+
+passed = 0
+for tasks, n, expected in tests:
+    try:
+        got = sol.least_interval(tasks[:], n)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {show(tasks)}, n={n} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
