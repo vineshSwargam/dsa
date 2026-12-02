@@ -108,16 +108,14 @@ class MedianFinder:
     
             else: # has to go right
                 # but rhl will become lar than lhl, so must pop right into left first
-                heapq.heappush(self.lh, -heapq.heappop(self.rh))
-                heapq.heappush(self.rh, num)
+                heapq.heappush(self.lh, -heapq.heapreplace(self.rh, num))
     
         else: # can only mean lhl is greater
             lessThanLeft = (num < -self.lh[0])
 
             if lessThanLeft: # has to go left 
                 # but lhl is gr than rhl, so pop left into right first
-                heapq.heappush(self.rh, -heapq.heappop(self.lh))
-                heapq.heappush(self.lh, -num)
+                heapq.heappush(self.rh, -heapq.heapreplace(self.lh, -num))
 
             else: # rhl is smaller, and num is larger than lh, simply push to rh
                 heapq.heappush(self.rh, num)
