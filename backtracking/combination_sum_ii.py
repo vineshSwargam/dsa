@@ -84,32 +84,88 @@ import traceback
 
 
 class Solution:
-    def using_recur_bt(self, nums: List[int], tar: int) -> List[List[int]]:
+    # def using_recur_bt(self, nums: List[int], tar: int) -> List[List[int]]:
+    #     res = []
+    #     sub = []
+    #     nums.sort()
+    #     nl = len(nums)
+
+    #     def bt(i, tot):
+    #         left = tar - tot
+    #         if left == 0:
+    #             res.append(sub.copy())
+    #             return
+    #         if i >= nl or left < 0 or nums[i] > left:
+    #             return
+            
+    #         sub.append(nums[i])
+    #         bt(i+1, tot+nums[i])
+    #         sub.pop()
+    #         while i+1 < nl and nums[i] == nums[i+1]:
+    #             i += 1
+    #         bt(i+1, tot)
+
+    #     bt(0, 0)
+    #     return res
+    
+    # need a subset tracking,
+    # need a result to append my subs
+    # need a way to not take duplicates
+    # need to stop when going forward won't give any possible solutions
+    # must sort candidates to correctly stop the calls when total goes over target
+    def using_recur_bt(self, cands, tar):
         res = []
         sub = []
-        nums.sort()
-        nl = len(nums)
+        cl = len(cands)
+        cands.sort()
 
-        def bt(i, tot):
-            left = tar - tot
-            if left == 0:
+        def bt(i, tot): # need to know total and next index to process
+            if tar - tot == 0:
                 res.append(sub.copy())
                 return
-            if i >= nl or left < 0 or nums[i] > left:
+            
+            if i >= cl or tot+cands[i] > target:
                 return
             
-            sub.append(nums[i])
-            bt(i+1, tot+nums[i])
+            sub.append(cands[i])
+            bt(i+1, tot+cands[i])
             sub.pop()
-            while i+1 < nl and nums[i] == nums[i+1]:
+
+            while i+1 < cl and cands[i] == cands[i+1]: # skip over same elements
                 i += 1
+            
             bt(i+1, tot)
 
         bt(0, 0)
         return res
+    
+    def using_recur_bt_for(self, cands, tar):
+        res = []
+        sub = []
+        cands.sort()
+        cl = len(cands)
+
+        def bt(i, tot):
+            if tot == tar:
+                res.append(sub.copy())
+                return
+            
+            for j in range(i, cl):
+                if j > i and cands[j] == cands[j-1]:
+                    continue
+                if tot+cands[j] > tar:
+                    break
+
+                sub.append(cands[j])
+                bt(j+1, tot+cands[j])
+                sub.pop()
+        
+        bt(0, 0)
+        return res
 
     def combination_sum2(self, candidates: List[int], target: int) -> List[List[int]]:
-        return self.using_recur_bt(candidates, target)
+        # return self.using_recur_bt(candidates, target)
+        return self.using_recur_bt_for(candidates, target)
 
 
 sol = Solution()
