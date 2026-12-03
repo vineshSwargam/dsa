@@ -103,14 +103,12 @@ import traceback
 class Solution:
     def using_recur_bt(self, n: int) -> int:
         # return the number of distinct ways to reach the top of the stairs.
-        prev_one, prev_two = 1, 2
-        for i in range(3, n+1):
+        prev_one, prev_two = 1, 1
+        for i in range(2, n+1):
             res = prev_one + prev_two
             prev_one = prev_two
             prev_two = res
-        
-        if n==1:
-            return prev_one
+
         return prev_two
 
     def climb_stairs(self, n: int) -> int:
