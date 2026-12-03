@@ -102,20 +102,16 @@ import traceback
 
 class Solution:
     def using_recur_bt(self, n: int) -> int:
-        res_map = {
-            1: 1,
-            2: 2
-        }
-
         # return the number of distinct ways to reach the top of the stairs.
-        i = 0
-        while i <= n:
-            if i > 2 and i not in res_map:
-                res = res_map[i-2] + res_map[i-1]
-                res_map[i] = res
-            i += 1
-
-        return res_map[i-1]
+        prev_one, prev_two = 1, 2
+        for i in range(3, n+1):
+            res = prev_one + prev_two
+            prev_one = prev_two
+            prev_two = res
+        
+        if n==1:
+            return prev_one
+        return prev_two
 
     def climb_stairs(self, n: int) -> int:
         return self.using_recur_bt(n)
