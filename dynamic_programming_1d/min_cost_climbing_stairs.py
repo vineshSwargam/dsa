@@ -83,7 +83,26 @@
 
 
 class Solution:
+    def using_recur(self, cost):
+        n = len(cost)
+        res = float('inf')
+
+        def dfs(step, c):
+            nonlocal res
+
+            if step > n:
+                return
+            if step == n:
+                res = min(c, res)
+
+            dfs(step+1, c + cost[step]) # current cost c + cost of leaving the current step
+            dfs(step+2, c + cost[step])
+        
+        dfs(0, 0)
+        return res
+
     def min_cost_climbing_stairs(self, cost: List[int]) -> int:
+        return self.using_recur(cost)
 
 
 sol = Solution()
