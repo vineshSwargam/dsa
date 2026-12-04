@@ -90,15 +90,14 @@ import traceback
 class Solution:
     def using_iter(self, cost):
         n = len(cost)
-        res = 0
         min_leave_cost_of_n_min_1 = 0
         min_leave_cost_of_n_min_2 = 0
 
         for i in range(n+1):
             res = min(min_leave_cost_of_n_min_1, min_leave_cost_of_n_min_2)
             res += cost[i] if i < n else 0
-            min_leave_cost_of_n_min_1 = min_leave_cost_of_n_min_2
-            min_leave_cost_of_n_min_2 = res
+            min_leave_cost_of_n_min_2 = min_leave_cost_of_n_min_1
+            min_leave_cost_of_n_min_1 = res
 
         return res
 
