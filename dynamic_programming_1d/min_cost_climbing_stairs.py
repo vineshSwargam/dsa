@@ -88,6 +88,22 @@ import traceback
 
 
 class Solution:
+    def using_iter(self, cost):
+        n = len(cost)
+        res = 0
+        min_leave_cost_of_n_min_1 = 0
+        min_leave_cost_of_n_min_2 = 0
+
+        for i in range(n+1):
+            res = min(min_leave_cost_of_n_min_1, min_leave_cost_of_n_min_2)
+            res += cost[i] if i < n else 0
+            min_leave_cost_of_n_min_1 = min_leave_cost_of_n_min_2
+            min_leave_cost_of_n_min_2 = res
+
+        return res
+
+
+    # not optimal, times out.
     def using_recur(self, cost):
         n = len(cost)
         res = float('inf')
@@ -109,7 +125,8 @@ class Solution:
         return res
 
     def min_cost_climbing_stairs(self, cost: List[int]) -> int:
-        return self.using_recur(cost)
+        # return self.using_recur(cost)
+        return self.using_iter(cost)
 
 
 sol = Solution()
@@ -140,12 +157,12 @@ tests = [
     ([50]*100, 2500),                      # max length, all the same: jump 2 every time
     ([0]*100, 0),                          # max length, all free
     ([100]*100, 5000),                     # max length, all max
-    # ([100,0]*50, 0),                       # max length, zeros on odd floors
-    # ([0,100]*50, 0),                       # max length, zeros on even floors
-    # (list(range(100)), 2450),              # 0, 1, 2, ..., 99
-    # (list(range(100, 0, -1)), 2500),       # 100, 99, ..., 1
-    # (random_100, 1859),                    # 100 random costs
-    # (random_60, 1149),                     # 60 random costs
+    ([100,0]*50, 0),                       # max length, zeros on odd floors
+    ([0,100]*50, 0),                       # max length, zeros on even floors
+    (list(range(100)), 2450),              # 0, 1, 2, ..., 99
+    (list(range(100, 0, -1)), 2500),       # 100, 99, ..., 1
+    (random_100, 1859),                    # 100 random costs
+    (random_60, 1149),                     # 60 random costs
 ]
 
 def short(xs):
