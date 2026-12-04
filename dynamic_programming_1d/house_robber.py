@@ -86,6 +86,20 @@
 
 
 class Solution:
+    def using_iter(nums):
+        nl = len(nums)
+        even_sum = 0
+        odd_sum = 0
+
+        for i in range(nl):
+            if i%2 == 0:
+                even_sum += nums[i]
+            else:
+                odd_sum += nums[i]
+        
+        return max(even_sum, odd_sum)
+
+
     def rob(self, nums: List[int]) -> int:
 
 
