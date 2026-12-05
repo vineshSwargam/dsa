@@ -77,7 +77,19 @@
 
 
 class Solution:
+    def using_iter(nums):
+        prev_one_sum = 0
+        prev_two_sum = 0
+        
+        for i in range(-1, n):
+            res = max(prev_one_sum, prev_two_sum + nums[i])
+            prev_two_sum = prev_one_sum
+            prev_one_sum = res
+        
+        return prev_two_sum
+
     def rob(self, nums: List[int]) -> int:
+        return self.using_iter(nums)
 
 
 sol = Solution()
