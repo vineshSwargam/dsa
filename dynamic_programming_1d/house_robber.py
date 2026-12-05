@@ -89,21 +89,25 @@ from typing import List
 import random
 import traceback
 
+def pri(tup):
+    return
+    print(tup)
 
 class Solution:
     def using_iter(self, nums):
         nl = len(nums)
-        even_sum = 0
-        odd_sum = 0
-
-        for i in range(nl):
-            if i%2 == 0:
-                even_sum += nums[i]
-            else:
-                odd_sum += nums[i]
+        res = 0
+        max_prev_1 = 0 # max at i-1
+        max_prev_2 = 0 # max at i-2
         
-        return max(even_sum, odd_sum)
-
+        for i in range(nl):
+            cur = max_prev_2 + nums[i]
+            res = max(cur, max_prev_1)
+            max_prev_2 = max_prev_1
+            max_prev_1 = res
+            
+        return res
+        
 
     def rob(self, nums: List[int]) -> int:
         return self.using_iter(nums)
