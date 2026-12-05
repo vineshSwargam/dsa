@@ -107,10 +107,21 @@ class Solution:
             max_prev_1 = res
             
         return res
+
+    # times out
+    def using_recur(self, nums):
+        def dfs(i):
+            if i >= len(nums):
+                return 0
+
+            return max(dfs(i+1), nums[i] + dfs(i+2))
+        
+        return dfs(0)
         
 
     def rob(self, nums: List[int]) -> int:
-        return self.using_iter(nums)
+        # return self.using_iter(nums)
+        return self.using_recur(nums)
 
 
 sol = Solution()
