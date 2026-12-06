@@ -95,27 +95,25 @@ class Solution:
         sl = len(s)
         ways = 0
         singles = 0
-        invalid = False
         prev = ''
         
 
         for i in range(sl-1, -1, -1):
             if s[i] == '0':
-                if i == 0 or invalid: # 0 is first element or back to back 0s
+                if i == 0 or prev == '0': # 0 is first element or back to back 0s
                     ways = 0
                     break
-                invalid = True
+                prev = s[i]
                 continue
             
-            if invalid:
+            if prev == '0':
                 if int(s[i]+'0') > 26: # invalid
                     break
 
-                invalid = False
+                prev = s[i]
                 if ways == 0:
                     ways = 1
                 singles = 0
-                prev = s[i]
                 continue
 
             if i == sl-1:
