@@ -85,6 +85,43 @@
 # Acceptance Rate
 # 47.6%
 
+""" 
+INSIGHT
+
+The insight here was not some genius move. I just kept solving for three or four different variations of a string or just one or two first . And while solving it I tried to find a pattern if there is a pattern between them or not like in each iteration when we take and when we take something to the group or start a new group with it is there a pattern when we move to the next element can we predict how many new groups or how many new partition types can be formed in the string and when I saw it laid out in front of me across two or three problems I was able to see that how many ever single digit leading partition groups are present that's how many new groups are formed 
+
+For example - when solving for s = 123126. 
+I naturally wanted to start from the end, idk why. 6 is the first digit to compute. What partition do I already have? none. So 6 can create one partition, and one partition group.
+
+6
+Next is 2. what do we already have? 6. Is it single? Because single digits are group creators themselves and help in creating another group when another valid single digit arrives. In this case, all arrivals are single digits, but not all are valid (like 0 or grt than 26)
+So 2 can make two kinds of partitions 2|6 and 26. So the string is now split in two groups so far. 
+2|6 and 26
+Next is 1. Like we saw that groups with single digit leading allow us to create new groups. 2|6 can become 1|2|6 (new group),  12|6 and 1|26 (continuation of existing two group). Now we have 3 groups in total -
+1|2|6  12|6  1|26
+
+Next is 3. 3 is interesting because if we do similarly with 3 what we did with 1 - making pairs with the leading single digit groups - it would not work. Because no alphbet's code starts with 3. It ends with 26. So if we append anything to 3, it will be invalid. In case of invalid digit, we can only make paritition with exisiting groups, so new group is made with the invalid element on its own. So the existing groups become -
+3|1|2|6  3|12|6  3|1|26
+
+Next is 2. Good thing about getting an invalid element before is that it leaves all groups with a leading single digit, so all of them can be split into new groups
+3|1|2|6 becomes 2|3|1|2|6
+3|12|6 becomes 2|3|12|6
+3|1|26 becomes 2|3|1|26
+
+And since 2 and the leading digit 3 are together valid, we can also combine it with the leading digit -
+
+2|3|1|2|6 and 23|1|2|6
+2|3|12|6 and 23|12|6
+2|3|1|26 and 23|1|26
+
+Now we have 6 groups. If you notice, we had 3 groups with all 3 having leading single digits, which led to 3 more groups being created. That is the pattern. How many ever single digit leading groups are present, the next valid element ADDs that many more groups. So singles (no. of groups with leading single digit) tells us already that if the next element is valid, it will give us current group_count + [singles count] new groups
+
+The solution calls groups as ways(no. of ways to paritition the string). And singles as the no. of groups that have leading single digit. This simple pattern drives the solution
+
+I hope I made future me understand this.
+
+"""
+
 
 import random
 import traceback
@@ -93,48 +130,32 @@ import traceback
 class Solution:
     def count(self, s):
         sl = len(s)
-        ways = 0
+        ways = 1 if s and s[0] != '0' else 0
         singles = 0
         prev = ''
         
         for i in range(sl-1, -1, -1):
             if s[i] == '0': # current is 0
                 if i == 0 or prev == '0': # 0 is first element or back to back 0s
-                    ways = 0
-                    break
-                prev = s[i]
-                continue
-            
-            if prev == '0':
+                    return 0
+            elif prev == '0':
                 if int(s[i]+'0') > 26: # invalid
-                    ways = 0
-                    break
+                    return 0
 
-                prev = s[i]
-                if ways == 0:
-                    ways = 1
                 singles = 0
-                continue
-
-            if i == sl-1:
-                singles = 1
-                ways = 1
-                prev = s[i]
-                continue
-
-            # check pairing
-            # print('Pairing -', s[i], prev, int(s[i]+prev))
-            if int(s[i]+prev) > 26:
+            elif int(s[i]+prev) > 26:
                 # cannot be paired with the singles, but makes all ways singles
                 singles = ways
-                prev = s[i]
-                continue
+            else:
+                # w = 2, singles = 1
+                # nw = 2 + 1 = 3
+                # singles = 2
 
-            # w = 2, singles = 1
-            # nw = 2 + 1 = 3
-            # singles = 2
-            ways += singles
-            singles = ways - singles
+                # ways += singles
+                # singles = ways - singles
+                # above code can also be written as tuples
+                ways, singles = ways + singles, ways
+
             prev = s[i]
 
         return ways
