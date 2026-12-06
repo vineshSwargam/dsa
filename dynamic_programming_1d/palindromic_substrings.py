@@ -74,14 +74,64 @@
 # 78.3%
 
 
+import random
+import traceback
+
+
 class Solution:
     def count_substrings(self, s: str) -> int:
+        pass
 
 
 sol = Solution()
-s = "abc" # Output 3
-# s = "aaa" # Output 6
 
+# run from the repo root: python3 -m dynamic_programming_1d.palindromic_substrings
+# (s, expected) - the same letters at different positions count separately
+rng = random.Random(8)
+random_ab = "".join(rng.choice("ab") for _ in range(1000))
+random_az = "".join(rng.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(1000))
 
+tests = [
+    ("abc", 3),                                # example 1: just the single letters
+    ("aaa", 6),                                # example 2: a, a, a, aa, aa, aaa
+    ("a", 1),                                  # one letter
+    ("ab", 2),
+    ("aa", 3),                                 # a, a, aa
+    ("aba", 4),                                # a, b, a, aba (odd length)
+    ("abba", 6),                               # a, b, b, a, bb, abba (even length)
+    ("aaaa", 10),                              # 4 + 3 + 2 + 1
+    ("abab", 6),                               # aba and bab overlap
+    ("racecar", 10),                           # 7 singles + cec, aceca, racecar
+    ("abcba", 7),
+    ("abccba", 9),
+    ("aabaa", 9),                              # odd centre with even pieces inside it
+    ("abcd", 4),                               # nothing longer than 1
+    ("xyzzyx", 9),
+    ("banana", 10),                            # anana, ana, nan, ana overlap
+    ("noon", 6),
+    ("abacaba", 12),                           # palindromes inside palindromes
+    ("zzzzzz", 21),                            # 6 + 5 + 4 + 3 + 2 + 1
+    ("leetcode", 9),                           # 8 singles + ee
+    ("a" * 1000, 500500),                      # max length, every substring counts: 1000 * 1001 / 2
+    ("ab" * 500, 250500),                      # max length, alternating: only odd lengths count
+    ("abc" * 333 + "a", 1000),                 # max length, only single letters
+    ("x" + "a" * 998 + "y", 498503),           # max length, one long run
+    (random_ab, 2973),                         # 1000 random a's and b's
+    (random_az, 1076),                         # 1000 random letters
+]
 
-print(sol.count_substrings(s))
+def short(x):
+    return repr(x) if len(x) <= 20 else f"[string of length {len(x)}]"
+
+passed = 0
+for s, expected in tests:
+    try:
+        got = sol.count_substrings(s)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {short(s)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
