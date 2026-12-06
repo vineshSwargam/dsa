@@ -91,8 +91,59 @@ import traceback
 
 
 class Solution:
+    def count(self, s):
+        sl = len(s)
+        ways = 0
+        singles = 0
+        invalid = False
+        prev = ''
+        
+
+        for i in range(sl-1, -1, -1):
+            if s[i] == '0':
+                if i == 0 or invalid: # 0 is first element or back to back 0s
+                    ways = 0
+                    break
+                invalid = True
+                continue
+            
+            if invalid:
+                if int(s[i]+'0') > 26: # invalid
+                    break
+
+                invalid = False
+                if ways == 0:
+                    ways = 1
+                singles = 0
+                prev = s[i]
+                continue
+
+            if i == sl-1:
+                singles = 1
+                ways = 1
+                prev = s[i]
+                continue
+
+            # check pairing
+            # print('Pairing -', s[i], prev, int(s[i]+prev))
+            if int(s[i]+prev) > 26:
+                # cannot be paired with the singles, but makes all ways singles
+                singles = ways
+                prev = s[i]
+                continue
+
+            # w = 2, singles = 1
+            # nw = 2 + 1 = 3
+            # singles = 2
+            ways += singles
+            singles = ways - singles
+            prev = s[i]
+
+        return ways
+            
+
     def num_decodings(self, s: str) -> int:
-        pass
+        return self.count(s)
 
 
 sol = Solution()
