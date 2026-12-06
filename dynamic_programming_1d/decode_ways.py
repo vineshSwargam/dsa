@@ -97,9 +97,8 @@ class Solution:
         singles = 0
         prev = ''
         
-
         for i in range(sl-1, -1, -1):
-            if s[i] == '0':
+            if s[i] == '0': # current is 0
                 if i == 0 or prev == '0': # 0 is first element or back to back 0s
                     ways = 0
                     break
@@ -108,6 +107,7 @@ class Solution:
             
             if prev == '0':
                 if int(s[i]+'0') > 26: # invalid
+                    ways = 0
                     break
 
                 prev = s[i]
@@ -160,6 +160,7 @@ tests = [
     ("10", 1),                                 # 0 only works as part of 10 or 20
     ("20", 1),
     ("30", 0),                                 # 30 is too big, and 0 alone is nothing
+    ("301", 0),                                 # 30 is too big, and 0 alone is nothing
     ("27", 1),                                 # 27 is too big: only 2 7
     ("26", 2),                                 # 26 is the biggest pair that works
     ("11106", 2),                              # 1 1 10 6, 11 10 6
