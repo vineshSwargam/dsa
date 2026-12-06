@@ -86,14 +86,73 @@
 # 47.6%
 
 
+import random
+import traceback
+
+
 class Solution:
     def num_decodings(self, s: str) -> int:
+        pass
 
 
 sol = Solution()
-s = "12" # Output 2
-# s = "01" # Output 0
 
+# run from the repo root: python3 -m dynamic_programming_1d.decode_ways
+# (s, expected)
+rng = random.Random(6)
+random_100 = "".join(rng.choice("3456789") if rng.random() < .7 else rng.choice("12") for _ in range(100))
 
+tests = [
+    ("12", 2),                                 # example 1: 1 2, 12
+    ("01", 0),                                 # example 2: can't start with 0
+    ("226", 3),                                # 2 2 6, 22 6, 2 26
+    ("1012", 2),                               # 10 1 2, 10 12 (from the description)
+    ("0", 0),                                  # a lone 0 is nothing
+    ("10", 1),                                 # 0 only works as part of 10 or 20
+    ("20", 1),
+    ("30", 0),                                 # 30 is too big, and 0 alone is nothing
+    ("27", 1),                                 # 27 is too big: only 2 7
+    ("26", 2),                                 # 26 is the biggest pair that works
+    ("11106", 2),                              # 1 1 10 6, 11 10 6
+    ("100", 0),                                # 10 then a lone 0
+    ("101", 1),                                # 10 1
+    ("110", 1),                                # 1 10 (11 0 doesn't work)
+    ("1201234", 3),
+    ("2101", 1),                               # 2 10 1
+    ("1111", 5),
+    ("06", 0),                                 # "06" is not 6
+    ("60", 0),
+    ("230", 0),                                # a 0 after 3 kills everything
+    ("2611055971756562", 4),
+    ("123123", 9),                             # 3 ways for each "123"
+    ("99", 1),
+    ("9", 1),                                  # one digit
+    ("123" * 10, 59049),                       # 3 ways for each of the 10 "123"s
+    ("1" * 45, 1836311903),                    # longest run of 1s that still fits in 32 bits
+    ("2" * 45, 1836311903),                    # same with 2s
+    ("1" * 44 + "0", 701408733),               # the last 1 has to pair with the 0
+    ("10" * 50, 1),                            # max length, every 0 forces its pair
+    ("9" * 100, 1),                            # max length, nothing pairs
+    ("27" * 50, 1),                            # max length, 27 never pairs
+    ("1" * 40 + "9" * 60, 267914296),          # max length, the 9s add nothing
+    ("9" * 55 + "1" * 45, 1836311903),
+    ("26" * 30 + "0", 0),                      # long and valid until a 60 at the end
+    ("3" + "1" * 40 + "30", 0),                # a 30 at the end kills everything
+    (random_100, 819200),                      # 100 random digits, no 0s
+]
 
-print(sol.num_decodings(s))
+def short(x):
+    return repr(x) if len(x) <= 20 else f"[{len(x)} digits]"
+
+passed = 0
+for s, expected in tests:
+    try:
+        got = sol.num_decodings(s)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {short(s)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
