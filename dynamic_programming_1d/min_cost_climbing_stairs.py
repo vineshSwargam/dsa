@@ -82,14 +82,100 @@
 # 75.9%
 
 
+from typing import List
+import random
+import traceback
+
+
 class Solution:
+    def using_iter(self, cost):
+        n = len(cost)
+        min_leave_cost_of_n_min_1 = 0
+        min_leave_cost_of_n_min_2 = 0
+
+        for i in range(n+1):
+            res = min(min_leave_cost_of_n_min_1, min_leave_cost_of_n_min_2)
+            res += cost[i] if i < n else 0
+            min_leave_cost_of_n_min_2 = min_leave_cost_of_n_min_1
+            min_leave_cost_of_n_min_1 = res
+
+        return res
+
+
+    # not optimal, times out.
+    def using_recur(self, cost):
+        n = len(cost)
+        res = float('inf')
+
+        def dfs(step, c):
+            nonlocal res
+
+            if step > n:
+                return
+            if step == n:
+                res = min(c, res)
+                return
+
+            new_c = c + cost[step] if step >= 0 else c
+            dfs(step+1, new_c) # current cost c + cost of leaving the current step
+            dfs(step+2, new_c)
+        
+        dfs(-1, 0)
+        return res
+
     def min_cost_climbing_stairs(self, cost: List[int]) -> int:
+        # return self.using_recur(cost)
+        return self.using_iter(cost)
 
 
 sol = Solution()
-cost = [1,2,3] # Output 2
-# cost = [1,2,1,2,1,1,1] # Output 4
 
+# run from the repo root: python3 -m dynamic_programming_1d.min_cost_climbing_stairs
+# (cost, expected)
+rng = random.Random(11)
+random_100 = [rng.randint(0, 100) for _ in range(100)]
+random_60 = [rng.randint(0, 100) for _ in range(60)]
 
+tests = [
+    ([1,2,3], 2),                          # example 1: start at 1, pay 2, jump to the top
+    ([1,2,1,2,1,1,1], 4),                  # example 2
+    ([5,10], 5),                           # shortest: start at 0, pay 5, jump 2
+    ([10,5], 5),                           # shortest: start at 1, pay 5, step 1
+    ([0,0], 0),                            # free steps
+    ([100,100], 100),                      # value limits
+    ([10,15,20], 15),                      # start at 1 and jump over the 20
+    ([1,100,1,1,1,100,1,1,100,1], 6),      # dodge every 100
+    ([0,1,2,3], 2),                        # rising
+    ([3,2,1,0], 2),                        # falling
+    ([1,1,1], 1),                          # start at 1, jump to the top
+    ([5,0,0,5], 0),                        # start at 1, land on 2, jump out: both free
+    ([0,5,5,0], 5),                        # can't skip both middle 5s
+    ([100,0,100,0,100], 0),                # start at 1, only land on the zeros
+    ([0,100,0,100,0,100], 0),              # start at 0, only land on the zeros
+    ([2,1,1,2,1,1,2], 4),
+    ([50]*100, 2500),                      # max length, all the same: jump 2 every time
+    ([0]*100, 0),                          # max length, all free
+    ([100]*100, 5000),                     # max length, all max
+    ([100,0]*50, 0),                       # max length, zeros on odd floors
+    ([0,100]*50, 0),                       # max length, zeros on even floors
+    (list(range(100)), 2450),              # 0, 1, 2, ..., 99
+    (list(range(100, 0, -1)), 2500),       # 100, 99, ..., 1
+    (random_100, 1859),                    # 100 random costs
+    (random_60, 1149),                     # 60 random costs
+]
 
-print(sol.min_cost_climbing_stairs(cost))
+def short(xs):
+    return str(xs) if len(xs) <= 10 else f"[{len(xs)} costs]"
+
+passed = 0
+for cost, expected in tests:
+    try:
+        got = sol.min_cost_climbing_stairs(cost[:])
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {short(cost)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")

@@ -101,18 +101,38 @@ import traceback
 
 
 class Solution:
-    def using_recur_bt(self, n: int) -> int:
+    def using_iter_dp(self, n: int) -> int:
         # return the number of distinct ways to reach the top of the stairs.
-        prev_one, prev_two = 1, 1
+        n_min_2, n_min_1 = 1, 1 # n-2, n-1. Starting with n = 0, 1
         for i in range(2, n+1):
-            res = prev_one + prev_two
-            prev_one = prev_two
-            prev_two = res
+            res = n_min_2 + n_min_1
+            n_min_2 = n_min_1
+            n_min_1 = res
 
-        return prev_two
+        return n_min_1
+
+    # this solution times out, we need dp to solve it.
+    def using_recur(self, n):
+        res = 0
+
+        def dfs(count):
+            nonlocal res
+
+            if count > n:
+                return
+            if count == n:
+                res += 1
+
+            dfs(count+1)
+            dfs(count+2)
+        
+        dfs(0)
+        return res
+
 
     def climb_stairs(self, n: int) -> int:
-        return self.using_recur_bt(n)
+        # return self.using_recur(n)
+        return self.using_iter_dp(n)
 
 
 sol = Solution()
