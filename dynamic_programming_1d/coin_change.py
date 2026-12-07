@@ -81,7 +81,33 @@ from typing import List
 
 
 class Solution:
+    def using_dp(self, coins, tar):
+        reg = sorted(coins) # register
+        best = { 0: 0 }
+
+        for num in range(1, tar+1):
+            # 9 - [ 1, 3, 4, 5 ]
+            best[num] = float('inf')
+            for c in reg:
+                # print('==== COIN ===')
+                if c > num: # all next values will also be greater
+                    break
+                count = num // c # gives most coins we can take from c to make num
+                left = num % c # gives best way to make what is left
+                best[num] = min(best[num-c]+1, best[num])
+                # print('Count -', count, 'Remaining -', left, 'best way to get rem -', best[left])
+                # print('curr best -', best[num], 'best -', count + best[left])
+
+            # print('===== END OF NUM COMPUTE ==')
+
+
+        if best[tar] == float('inf'):
+            return -1
+        
+        return best[tar]
+
     def coin_change(self, coins: List[int], amount: int) -> int:
+        return self.using_dp(coins, amount)
 
 
 sol = Solution()
@@ -102,7 +128,7 @@ tests = [
     ([7,11], 1, -1),
     ([3,7], 11, -1),                       # 11 can't be made from 3s and 7s
     ([2,3], 7, 3),                         # 2 + 2 + 3
-    # greedy (take the biggest coin first) gets these wrong
+    # # greedy (take the biggest coin first) gets these wrong
     ([1,3,4], 6, 2),                       # 3 + 3, greedy does 4 + 1 + 1
     ([1,5,6,9], 11, 2),                    # 5 + 6, greedy does 9 + 1 + 1
     ([1,7,10], 14, 2),                     # 7 + 7, greedy does 10 + 1 + 1 + 1 + 1
