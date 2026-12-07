@@ -8,33 +8,50 @@
 
 # Return the number of distinct ways to climb to the top of the staircase.
 
-# Example 1:
-
-# Input: n = 2
-
-# Output: 2
-
+# Example 0:
+# Input: n = 1
+# Output: 1
 # Explanation:
+# 1 = 1
 
+# Example 1:
+# Input: n = 2
+# Output: 2
+# Explanation:
 # 1 + 1 = 2
 # 2 = 2
 
 # Example 2:
-
 # Input: n = 3
-
 # Output: 3
-
 # Explanation:
-
 # 1 + 1 + 1 = 3
 # 1 + 2 = 3
 # 2 + 1 = 3
 
+# Example 3:
+# Input: n = 4
+# Output: 5
+# Explanation:
+# 1 + 1 + 1 + 1 = 4
+# 1 + 1 + 2     = 4
+# 1 + 2 + 1     = 4
+# 2 + 1 + 1     = 4
+# 2 + 2         = 4
+
+# Example 4:
+# Input: n = 5
+# Output: 7
+# Explanation:
+# 1 + 1 + 1 + 1 = 4
+# 1 + 1 + 2     = 4
+# 1 + 2 + 1     = 4
+# 2 + 1 + 1     = 4
+# 2 + 2         = 4
+
 # Constraints:
 
 # 1 <= n <= 45
-
 
 
 # Topics
@@ -80,14 +97,57 @@
 # 65.4%
 
 
+import traceback
+
+
 class Solution:
+    def using_recur_bt(self, n: int) -> int:
+        # return the number of distinct ways to reach the top of the stairs.
+        prev_one, prev_two = 1, 1
+        for i in range(2, n+1):
+            res = prev_one + prev_two
+            prev_one = prev_two
+            prev_two = res
+
+        return prev_two
+
     def climb_stairs(self, n: int) -> int:
+        return self.using_recur_bt(n)
 
 
 sol = Solution()
-n = 2 # Output 2
-# n = 3 # Output 3
 
+# run from the repo root: python3 -m dynamic_programming_1d.climbing_stairs
+# (n, expected)
+tests = [
+    (2, 2),                    # example 1: 1+1, 2
+    (3, 3),                    # example 2: 1+1+1, 1+2, 2+1
+    (1, 1),                    # smallest: only 1
+    (4, 5),                    # 1111, 112, 121, 211, 22
+    (5, 8),
+    (6, 13),
+    (7, 21),
+    (10, 89),
+    (15, 987),
+    (20, 10946),
+    (25, 121393),
+    (30, 1346269),             # plain recursion (no memo) starts getting slow around here
+    (35, 14930352),
+    (38, 63245986),
+    (40, 165580141),
+    (44, 1134903170),
+    (45, 1836311903),          # max n
+]
 
+passed = 0
+for n, expected in tests:
+    try:
+        got = sol.climb_stairs(n)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  n={n} -> {got}" + ("" if ok else f"  expected {expected}"))
 
-print(sol.climb_stairs(n))
+print(f"{passed}/{len(tests)} passed")

@@ -112,6 +112,23 @@ class Solution:
         bt([], 0)
         return res
 
+    def using_recur_bt(self, nums):
+        res = []
+        sub = set()
+        nl = len(nums)
+
+        def bt(i):
+            if len(sub) == nl:
+                res.append(sub.copy())
+                return
+            if i == nl:
+                return
+            
+            sub.add(nums[i])
+            bt(i+1)
+            sub.remove(nums[i])
+            bt(0)
+
     def permute(self, nums: List[int]) -> List[List[int]]:
         # return self.using_bt_with_for(nums)
         return self.using_recur_bt(nums)
