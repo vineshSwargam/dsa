@@ -59,6 +59,7 @@
     margin: 0;
   }
   .sub { color: var(--muted); font-size: 19px; margin: 12px 0 40px; }
+  .day-count { color: var(--accent); font-weight: 600; margin-left: 6px; }
 
   /* Progress */
   .stats {
@@ -305,7 +306,7 @@
 <div class="wrap" id="tracker">
   <p class="eyebrow">NeetCode 150</p>
   <h1>Vin's DSA Tracker</h1>
-  <p class="sub">One problem at a time.</p>
+  <p class="sub">One problem at a time. <span class="day-count" id="day-count"></span></p>
 
   <section class="stats">
     <div class="stat total">
@@ -371,6 +372,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="constants.js"></script>
 <script>
+  // Day count: Day 1 was 23 Oct 2026. Compares local calendar dates so it
+  // ticks over at midnight and isn't thrown off by daylight saving changes.
+  const DAY_ONE = new Date(2026, 9, 23); // months are 0-based: 9 = October
+  function updateDayCount() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = Math.round((today - DAY_ONE) / 86400000) + 1;
+    document.getElementById("day-count").textContent = "Day " + day;
+  }
+  updateDayCount();
+  // Keep it right if the page stays open past midnight
+  setInterval(updateDayCount, 60 * 1000);
+
   // Starting state, matching the NeetCode list when this page was made
   const DEFAULT_DONE = PROBLEMS.slice(0, 16).map(p => p[0]);
   const DEFAULT_STARRED = [
