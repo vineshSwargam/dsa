@@ -76,14 +76,90 @@
 # 48.5%
 
 
+from typing import List
+import random
+import traceback
+
+
 class Solution:
+    def using_iter(self, nums):
+        nl = len(nums)
+        
+        def loot(a, b):
+            prev_one_sum = 0
+            prev_two_sum = 0
+        
+            for i in range(a, b):
+                if prev_one_sum < (prev_two_sum + nums[i]):
+                    res = prev_two_sum + nums[i]
+                else:
+                    res = prev_one_sum
+                
+                prev_two_sum = prev_one_sum
+                prev_one_sum = res
+            
+            return prev_one_sum
+        
+        res = max(loot(0, nl-1 if nl > 1 else 1), loot(1, nl))
+
+        return res
+
     def rob(self, nums: List[int]) -> int:
+        return self.using_iter(nums)
 
 
 sol = Solution()
-nums = [3,4,3] # Output 4
-# nums = [2,9,8,3,6] # Output 15
 
+# run from the repo root: python3 -m dynamic_programming_1d.house_robber_ii
+# (nums, expected) - the houses are in a circle: the first and last are neighbours
+rng = random.Random(9)
+random_100 = [rng.randint(0, 200) for _ in range(100)]
+random_51 = [rng.randint(0, 200) for _ in range(51)]
 
+tests = [
+    ([3,4,3], 4),                              # example 1: first and last can't both be robbed
+    ([2,9,8,3,6], 15),                         # example 2
+    ([5], 5),                                  # one house: it has no neighbour, rob it
+    ([0], 0),
+    ([200], 200),                              # value limit
+    ([3,7], 7),                                # two houses are neighbours both ways
+    ([7,3], 7),
+    ([1,2,3], 3),                              # three houses: all touch, take one
+    ([2,3,2], 3),
+    ([1,2,3,1], 4),
+    ([1,2,1,1], 3),
+    ([5,1,1,5], 6),                            # 5 + 5 would be 10 in a line, but they touch here
+    ([200,1,1,1], 201),                        # take the first, so the last is off-limits
+    ([1,1,1,200], 201),                        # take the last, so the first is off-limits
+    ([200,0,0,200], 200),                      # two big houses that touch: only one
+    ([4,1,2,7,5,3,1], 14),
+    ([6,6,6,6,6], 12),                         # odd count, all equal: 3 in a line, only 2 in a circle
+    ([6,6,6,6], 12),                           # even count, all equal: every other one still works
+    ([0,0,0], 0),
+    ([10,1,1,10,1,1,10], 21),                  # first and last 10 touch
+    ([1,3,1,3,100], 103),
+    ([200]*100, 10000),                        # max length, even count
+    ([200]*99, 9800),                          # odd count: lose one house to the circle
+    ([0]*100, 0),
+    ([1,0]*50, 50),
+    ([200] + [0]*98 + [200], 200),             # max length, only the two touching ends have money
+    (list(range(100)), 2500),                  # 0, 1, 2, ..., 99
+    (random_100, 5589),                        # 100 random houses
+    (random_51, 3051),                         # 51 random houses
+]
 
-print(sol.rob(nums))
+def short(xs):
+    return str(xs) if len(xs) <= 10 else f"[{len(xs)} houses]"
+
+passed = 0
+for nums, expected in tests:
+    try:
+        got = sol.rob(nums[:])
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {short(nums)} -> {got}" + ("" if ok else f"  expected {expected}"))
+
+print(f"{passed}/{len(tests)} passed")
