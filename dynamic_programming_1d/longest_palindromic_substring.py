@@ -79,8 +79,25 @@ import traceback
 
 
 class Solution:
+    def using_dp(self, s):
+        sl = len(s)
+        res = (0, 0)
+
+        pali = [ [False for _ in range(sl)] for _ in range(sl)]
+
+        for i in range(sl-1, -1, -1):
+            for j in range(i, sl):
+                if s[i] == s[j] and (j-i <= 2 or pali[i+1][j-1]):
+                    pali[i][j] = True
+                    res = (i, j) if j-i > res[1]-res[0] else res
+                else:
+                    pali[i][j] = False
+        
+        return s[res[0]:res[1]+1]
+
+
     def longest_palindrome(self, s: str) -> str:
-        pass
+        return self.using_dp(s)
 
 
 sol = Solution()
