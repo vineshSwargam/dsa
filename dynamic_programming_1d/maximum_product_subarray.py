@@ -97,11 +97,25 @@ class Solution:
             rev_prod = (rev_prod * nums[j]) if j+1 < nl and nums[j+1] != 0 else nums[j]
             res = max(rev_prod, res) 
 
-
         return res
+
+    def using_kadane(self, nums):
+        res = float('-inf')
+        cur_max = 1
+        cur_min = 1
+
+        for n in nums:
+            prod = cur_max * n
+            cur_max = max(n, cur_max*n, cur_min*n)
+            cur_min = min(n, prod, cur_min*n)
+            res = max(cur_max, res)
+        
+        return res
+
             
     def max_product(self, nums: List[int]) -> int:
-        return self.using_dp(nums)
+        # return self.using_dp(nums)
+        return self.using_kadane(nums)
 
 
 sol = Solution()
