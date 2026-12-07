@@ -87,15 +87,16 @@ class Solution:
         res = float('-inf')
         nl = len(nums)
         prod = 1
+        rev_prod = 1
 
         for i in range(nl):
+            j = nl-1-i
             prod = (prod * nums[i]) if i > 0 and nums[i-1] != 0 else nums[i]
             res = max(prod, res)
-    
-        prod = 1
-        for i in range(nl-1, -1, -1):
-            prod = (prod * nums[i]) if i+1 < nl and nums[i+1] != 0 else nums[i]
-            res = max(prod, res) 
+
+            rev_prod = (rev_prod * nums[j]) if j+1 < nl and nums[j+1] != 0 else nums[j]
+            res = max(rev_prod, res) 
+
 
         return res
             
