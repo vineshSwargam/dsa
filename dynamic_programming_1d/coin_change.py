@@ -76,15 +76,87 @@
 # 56.1%
 
 
+import traceback
+from typing import List
+
+
 class Solution:
+    def using_dp(self, coins, tar):
+        reg = sorted(coins) # register
+        best = { 0: 0 }
+
+        for num in range(1, tar+1):
+            # 9 - [ 1, 3, 4, 5 ]
+            best[num] = float('inf')
+            for c in reg:
+                # print('==== COIN ===')
+                if c > num: # all next values will also be greater
+                    break
+                count = num // c # gives most coins we can take from c to make num
+                left = num % c # gives best way to make what is left
+                best[num] = min(best[num-c]+1, best[num])
+                # print('Count -', count, 'Remaining -', left, 'best way to get rem -', best[left])
+                # print('curr best -', best[num], 'best -', count + best[left])
+
+            # print('===== END OF NUM COMPUTE ==')
+
+
+        if best[tar] == float('inf'):
+            return -1
+        
+        return best[tar]
+
     def coin_change(self, coins: List[int], amount: int) -> int:
+        return self.using_dp(coins, amount)
 
 
 sol = Solution()
-coins, amount = [1,5,10], 12 # Output 3
-# coins, amount = [2], 3 # Output -1
-# coins, amount = [1], 0 # Output 0
 
+# (coins, amount, expected)
+tests = [
+    ([1,5,10], 12, 3),                     # example 1: 10 + 1 + 1
+    ([2], 3, -1),                          # example 2: odd amount, only 2s
+    ([1], 0, 0),                           # example 3: 0 coins make 0
+    ([2], 0, 0),                           # amount 0 even when 1 isn't a coin
+    ([1], 1, 1),
+    ([5], 5, 1),                           # one coin is exactly the amount
+    ([2], 4, 2),
+    ([3], 7, -1),
+    ([1,2,5], 11, 3),                      # 5 + 5 + 1
+    ([2,5], 3, -1),
+    ([5,10], 3, -1),                       # every coin bigger than the amount
+    ([7,11], 1, -1),
+    ([3,7], 11, -1),                       # 11 can't be made from 3s and 7s
+    ([2,3], 7, 3),                         # 2 + 2 + 3
+    # # greedy (take the biggest coin first) gets these wrong
+    ([1,3,4], 6, 2),                       # 3 + 3, greedy does 4 + 1 + 1
+    ([1,5,6,9], 11, 2),                    # 5 + 6, greedy does 9 + 1 + 1
+    ([1,7,10], 14, 2),                     # 7 + 7, greedy does 10 + 1 + 1 + 1 + 1
+    ([186,419,83,408], 6249, 20),          # classic tricky one
+    # huge coin values
+    ([2147483647], 2, -1),                 # coin far bigger than the amount
+    ([1,2147483647], 2, 2),
+    # max amount
+    ([1], 10000, 10000),                   # deepest possible answer
+    ([10000], 10000, 1),
+    ([9999], 10000, -1),
+    ([7], 10000, -1),
+    ([4,6], 10000, 1667),                  # 1666 sixes + 1 four
+    ([3,5], 10000, 2000),
+    ([10000,1], 9999, 9999),               # the big coin is useless
+    ([2,4,6,8,10,12,14,16,18,20], 9999, -1),  # all even coins, odd amount
+    ([1,2,5,10,20,50,100,200,500,1000], 9999, 18),  # real-world denominations
+]
 
+passed = 0
+for coins, amount, expected in tests:
+    try:
+        got = sol.coin_change(coins, amount)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  coins={coins} amount={amount} -> {got}" + ("" if ok else f"  expected {expected}"))
 
-print(sol.coin_change(coins, amount))
+print(f"{passed}/{len(tests)} passed")
