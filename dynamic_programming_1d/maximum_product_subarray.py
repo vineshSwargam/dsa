@@ -79,14 +79,66 @@
 # 44.2%
 
 
+import traceback
+from typing import List
+
+
 class Solution:
     def max_product(self, nums: List[int]) -> int:
+        pass
 
 
 sol = Solution()
-nums = [2,4,-3,5] # Output 8
-# nums = [-3,0,-2] # Output 0
 
+# (nums, expected)
+tests = [
+    ([2,4,-3,5], 8),                       # example 1: [2,4]
+    ([-3,0,-2], 0),                        # example 2: [-3,-2] isn't contiguous
+    ([5], 5),                              # single element
+    ([-5], -5),                            # single negative: must return it, not 0
+    ([0], 0),
+    ([-1], -1),
+    ([-2,-3], 6),                          # two negatives cancel
+    ([-2,3], 3),
+    ([-1,-1], 1),
+    ([-10,-10], 100),
+    ([2,3,-2,4], 6),                       # classic: [2,3]
+    ([-2,3,-4], 24),                       # whole array, min flips to max at the end
+    ([3,-1,4], 4),                         # one negative splits it
+    ([2,-1,1,1], 2),
+    ([-2,-3,-4], 12),                      # odd negatives: drop one end
+    ([-4,-3,-2], 12),
+    ([-1,-2,-9,-6], 108),                  # even negatives: whole array
+    ([2,-5,-2,-4,3], 24),                  # [-2,-4,3]
+    ([0,2], 2),
+    ([-2,0,-1], 0),                        # zero beats both negatives
+    ([-1,0,-1], 0),
+    ([0,-2,0], 0),
+    ([0,0,0], 0),
+    ([1,1,1], 1),
+    ([-1,-2,-3,0], 6),                     # best part ends right before a zero
+    ([2,0,3,0,4], 4),                      # zeros split into separate pieces
+    ([-2,0,-3,0,-4], 0),
+    ([6,-3,-10,0,2], 180),                 # [6,-3,-10]
+    ([1,0,-1,2,3,-5,-2], 60),              # [2,3,-5,-2]
+    ([10,10,10], 1000),
+    ([10]*9, 1000000000),                  # near the 32-bit limit
+    ([1]*20000, 1),                        # max length
+    ([0]*19999 + [-3], 0),
+    ([-1]*20000, 1),                       # even count of -1s: whole array
+    ([-1]*19999, 1),                       # odd count: drop one end
+]
 
+passed = 0
+for nums, expected in tests:
+    try:
+        got = sol.max_product(nums)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    label = nums if len(nums) <= 12 else f'[{len(nums)} items]'
+    print(f"{'PASS' if ok else 'FAIL'}  nums={label} -> {got}" + ("" if ok else f"  expected {expected}"))
 
-print(sol.max_product(nums))
+print(f"{passed}/{len(tests)} passed")
