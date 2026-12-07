@@ -89,25 +89,164 @@
 # 39.1%
 
 
+from typing import List
+import heapq
+import traceback
+from collections import defaultdict
+
+
 class Twitter:
 
     def __init__(self):
-
+        self.tweets = defaultdict(list)
+        self.tweet_count = 0
+        self.following = defaultdict(set)
+        self.feed_count = 10
 
     def post_tweet(self, userId: int, tweetId: int) -> None:
-
+        self.tweet_count += 1
+        self.tweets[userId].append((self.tweet_count, tweetId))
+        
 
     def get_news_feed(self, userId: int) -> List[int]:
+        # filter by following and self
+        # sort by most to least recent by taking the last of every user into a heap and counting backwards from each last tweet until we have self.feed_count amount of tweets
+        heap = []
+        userIds = list(self.following[userId])
+        userIds.append(userId)
 
+        # start with each user's newest tweet
+        for uid in userIds:
+            if self.tweets[uid]:                       # skip users with no tweets
+                i = len(self.tweets[uid]) - 1          # position of their last tweet
+                time, tweet = self.tweets[uid][i]
+                heap.append((-time, tweet, uid, i))    # -time so the newest pops first
+        heapq.heapify(heap)
+
+        feed = []
+        while heap and len(feed) < self.feed_count:
+            _, tweet, uid, i = heapq.heappop(heap)     # newest tweet left
+            feed.append(tweet)
+            if i > 0:                                  # that user has an older tweet
+                time, older = self.tweets[uid][i - 1]
+                heapq.heappush(heap, (-time, older, uid, i - 1))
+        return feed
 
     def follow(self, followerId: int, followeeId: int) -> None:
-
+        self.following[followerId].add(followeeId)
+        
 
     def unfollow(self, followerId: int, followeeId: int) -> None:
+        self.following[followerId].discard(followeeId) # discard instead of remove avoids if not in checks
+        
 
 
-twi = Twitter()
+# run from the repo root: python3 -m priority_queue_or_heap.design_twitter
+# each test is a list of calls; ("feed", user, expected) checks get_news_feed
 
+def many_users():
+    # 500 users each post 20 tweets, taking turns; user 1 follows everyone else
+    ops, tid = [], 0
+    for _ in range(20):
+        for u in range(1, 501):
+            ops.append(("post", u, tid))
+            tid += 1
+    for u in range(2, 501):
+        ops.append(("follow", 1, u))
+    ops.append(("feed", 1, list(range(tid - 1, tid - 11, -1))))       # the 10 newest overall
+    ops.append(("feed", 2, list(range(tid - 499, -1, -500))[:10]))     # user 2 only sees their own
+    return ops
 
+def follow_then_unfollow_all():
+    # user 1 posts 5 tweets, follows 499 users who each post once, then unfollows them all
+    ops = [("post", 1, t) for t in range(5)]
+    for u in range(2, 501):
+        ops.append(("follow", 1, u))
+        ops.append(("post", u, 1000 + u))
+    ops.append(("feed", 1, [1500, 1499, 1498, 1497, 1496, 1495, 1494, 1493, 1492, 1491]))
+    for u in range(2, 501):
+        ops.append(("unfollow", 1, u))
+    ops.append(("feed", 1, [4, 3, 2, 1, 0]))
+    return ops
 
-print(twi.post_tweet())
+def one_user_many_tweets():
+    # one user posts 10,000 tweets, then 10,000 feed calls; ids count down so newest has the smallest id
+    ops = [("post", 1, 10000 - t) for t in range(10000)]
+    ops += [("feed", 1, list(range(1, 11)))] * 10000
+    return ops
+
+def big_follow_list_feed_spam():
+    # user 1 follows 499 users who never post, then calls the feed 20,000 times
+    ops = [("post", 1, 7)] + [("follow", 1, u) for u in range(2, 501)]
+    ops += [("feed", 1, [7])] * 20000
+    return ops
+
+tests = [
+    ("example 1", [("post", 1, 10), ("post", 2, 20), ("feed", 1, [10]), ("feed", 2, [20]),
+                   ("follow", 1, 2), ("feed", 1, [20, 10]), ("feed", 2, [20]),
+                   ("unfollow", 1, 2), ("feed", 1, [10])]),
+    ("user with no tweets", [("feed", 1, [])]),
+    ("follows someone with no tweets", [("follow", 1, 2), ("post", 1, 5), ("feed", 1, [5])]),
+    ("only followee tweets", [("follow", 1, 2), ("post", 2, 3), ("post", 2, 4), ("feed", 1, [4, 3])]),
+    ("fewer than 10 tweets", [("post", 1, 1), ("post", 1, 2), ("post", 1, 3), ("feed", 1, [3, 2, 1])]),
+    ("exactly 10 tweets", [("post", 1, t) for t in range(10)] + [("feed", 1, list(range(9, -1, -1)))]),
+    ("11 tweets: oldest drops off", [("post", 1, t) for t in range(11)] + [("feed", 1, list(range(10, 0, -1)))]),
+    ("tweet id 0", [("post", 1, 0), ("feed", 1, [0])]),
+    ("order is by time, not by id", [("post", 1, 9), ("post", 2, 1), ("post", 1, 5), ("follow", 1, 2),
+                                     ("feed", 1, [5, 1, 9])]),
+    ("follow after posting shows old tweets", [("post", 2, 1), ("post", 2, 2), ("post", 1, 3),
+                                               ("follow", 1, 2), ("feed", 1, [3, 2, 1])]),
+    ("unfollow hides old tweets too", [("follow", 1, 2), ("post", 2, 1), ("post", 1, 2),
+                                       ("unfollow", 1, 2), ("feed", 1, [2])]),
+    ("follow is one-way", [("follow", 1, 2), ("post", 1, 1), ("post", 2, 2),
+                           ("feed", 1, [2, 1]), ("feed", 2, [2])]),
+    ("not passed on (follow of a follow)", [("follow", 1, 2), ("follow", 2, 3), ("post", 3, 1),
+                                            ("post", 2, 2), ("feed", 1, [2]), ("feed", 2, [2, 1])]),
+    ("follow twice, unfollow once", [("follow", 1, 2), ("follow", 1, 2), ("post", 2, 1),
+                                     ("unfollow", 1, 2), ("feed", 1, [])]),
+    ("unfollow someone not followed", [("post", 1, 1), ("unfollow", 1, 2), ("unfollow", 3, 1),
+                                       ("feed", 1, [1])]),
+    ("refollow after unfollow", [("post", 2, 1), ("follow", 1, 2), ("unfollow", 1, 2),
+                                 ("follow", 1, 2), ("feed", 1, [1])]),
+    ("mixing 3 users, top 10 of 15", [("follow", 1, 2), ("follow", 1, 3)] +
+        [("post", 1 + t % 3, t) for t in range(15)] +
+        [("feed", 1, list(range(14, 4, -1))), ("feed", 2, [13, 10, 7, 4, 1]), ("feed", 3, [14, 11, 8, 5, 2])]),
+    ("one user floods, other's old tweet drops off", [("follow", 1, 2), ("post", 2, 100)] +
+        [("post", 1, t) for t in range(10)] + [("feed", 1, list(range(9, -1, -1)))]),
+    ("old followee tweet still in top 10", [("follow", 1, 2)] + [("post", 1, t) for t in range(9)] +
+        [("post", 2, 100), ("post", 1, 9)] + [("feed", 1, [9, 100, 8, 7, 6, 5, 4, 3, 2, 1])]),
+    ("feed doesn't change anything", [("post", 1, 1), ("feed", 1, [1]), ("feed", 1, [1]),
+                                      ("post", 1, 2), ("feed", 1, [2, 1])]),
+    ("500 users x 20 tweets", many_users()),
+    ("follow/unfollow 499 users", follow_then_unfollow_all()),
+    ("10,000 tweets + 10,000 feeds", one_user_many_tweets()),
+    ("499 silent followees, 20,000 feeds", big_follow_list_feed_spam()),
+]
+
+passed = 0
+for name, ops in tests:
+    why, feeds = "", 0
+    try:
+        twi = Twitter()
+        for step, op in enumerate(ops):
+            if op[0] == "post":
+                twi.post_tweet(op[1], op[2])
+            elif op[0] == "follow":
+                twi.follow(op[1], op[2])
+            elif op[0] == "unfollow":
+                twi.unfollow(op[1], op[2])
+            else:
+                feeds += 1
+                got = twi.get_news_feed(op[1])
+                if got != op[2]:
+                    why = f"  call #{step + 1} get_news_feed({op[1]}): got {got}, expected {op[2]}"
+                    break
+        ok = why == ""
+        shown = f"{len(ops)} calls, {feeds} feeds checked"
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        ok, shown = False, f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})'
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {name} -> {shown}{why}")
+
+print(f"{passed}/{len(tests)} passed")
