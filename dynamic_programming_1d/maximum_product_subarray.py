@@ -82,10 +82,25 @@
 import traceback
 from typing import List
 
-
 class Solution:
+    def using_dp(self, nums):
+        res = float('-inf')
+        nl = len(nums)
+        prod = 1
+
+        for i in range(nl):
+            prod = (prod * nums[i]) if i > 0 and nums[i-1] != 0 else nums[i]
+            res = max(prod, res)
+    
+        prod = 1
+        for i in range(nl-1, -1, -1):
+            prod = (prod * nums[i]) if i+1 < nl and nums[i+1] != 0 else nums[i]
+            res = max(prod, res) 
+
+        return res
+            
     def max_product(self, nums: List[int]) -> int:
-        pass
+        return self.using_dp(nums)
 
 
 sol = Solution()
