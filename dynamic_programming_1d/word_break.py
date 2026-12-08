@@ -76,15 +76,61 @@
 # 50.8%
 
 
+import traceback
+from typing import List
+
+
 class Solution:
     def word_break(self, s: str, wordDict: List[str]) -> bool:
+        pass
 
 
 sol = Solution()
-s, wordDict = "neetcode", ["neet","code"] # Output true
-# s, wordDict = "applepenapple", ["apple","pen","ape"] # Output true
-# s, wordDict = "catsincars", ["cats","cat","sin","in","car"] # Output false
 
+# (s, wordDict, expected)
+tests = [
+    ("neetcode", ["neet","code"], True),                     # example 1
+    ("applepenapple", ["apple","pen","ape"], True),          # example 2: reuse "apple", skip "ape"
+    ("catsincars", ["cats","cat","sin","in","car"], False),  # example 3: trailing "s" is left over
+    ("a", ["a"], True),                                      # single char, exact match
+    ("a", ["b"], False),                                     # single char, no match
+    ("code", ["code"], True),                                # whole string is one word
+    ("aaaa", ["a"], True),                                   # one word reused every time
+    ("aaaaaaa", ["aa","aaa"], True),                         # 7 = 2+2+3
+    ("aaaaaaa", ["aa","aaaa"], False),                       # only even pieces, odd length
+    ("leetcode", ["leet","code"], True),
+    ("cars", ["car","ca","rs"], True),                       # "car" leaves "s"; "ca"+"rs" works
+    ("catsandog", ["cats","dog","sand","and","cat"], False), # every split leaves a dead end
+    ("catsanddog", ["cats","dog","sand","and","cat"], True), # two valid splits
+    ("pineapplepenapple", ["apple","pen","applepen","pine","pineapple"], True),
+    ("abcd", ["a","abc","b","cd"], True),                    # greedy "abc" leaves "d"; "a"+"b"+"cd" works
+    ("goalspecial", ["go","goal","goals","special"], True),  # "goals" leaves "pecial"; "goal" works
+    ("bb", ["a","b","bbb","bbbb"], True),
+    ("ab", ["abc"], False),                                  # word longer than s
+    ("abc", ["ab","bc"], False),                             # words overlap but can't tile
+    ("dogs", ["dog","s","gs"], True),
+    ("aebbbbs", ["a","aeb","ebbbb","s","eb"], True),
+    ("cbca", ["bc","ca"], False),                            # first char never matched
+    ("ccbb", ["bc","cb"], False),                            # only the middle "cb" matches; the ends are left over
+    ("a"*200, ["a"], True),                                  # max length
+    ("a"*199 + "b", ["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa","aaaaaaaaa","aaaaaaaaaa"], False), # classic blowup without memo: last char never matches
+    ("a"*200, ["a"*20, "a"*19], True),                       # only long words: 200 = 20*10
+    ("ab"*100, ["a","b"], True),
+    ("ab"*100, ["ab","ba"], True),
+    ("ab"*99 + "a", ["ab","ba"], False),                     # odd length, all words even
+]
 
+passed = 0
+for s, wordDict, expected in tests:
+    try:
+        got = sol.word_break(s, wordDict)
+        ok = got == expected
+    except Exception as e:
+        where = traceback.extract_tb(e.__traceback__)[-1]     # the line that actually raised
+        got, ok = f'ERROR {type(e).__name__}: {e}  (line {where.lineno}: {where.line})', False
+    passed += ok
+    label = s if len(s) <= 30 else f'{s[:20]}... ({len(s)} chars)'
+    words = wordDict if len(str(wordDict)) <= 60 else f'[{len(wordDict)} words]'
+    print(f"{'PASS' if ok else 'FAIL'}  s={label!r} wordDict={words} -> {got}" + ("" if ok else f"  expected {expected}"))
 
-print(sol.word_break(s, wordDict))
+print(f"{passed}/{len(tests)} passed")
