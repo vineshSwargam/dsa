@@ -90,15 +90,23 @@ class Solution:
         if a word cannot be found, we can expand previous groups, but cannot contract because we know the contracted words do not exist. Where to start the expansion. Previous group or first group or somewhere in between? All. All possibilities need to be explored.
         """
 
-        def recur(i):
+        # any subset cannot be longer than the longest word in dictionary
+        # so we can remove those computations as well
+        max_word_len = float('-inf')
+
+        for w in wd:
+            max_word_len = max(len(w), max_word_len)
+
+
+        def dfs(i):
             if i == sl:
                 return True
             
             if i in im:
                 return im[i]
             
-            for j in range(i+1, sl+1):
-                if s[i:j] in ss and recur(j):
+            for j in range(i, sl):
+                if s[i:j+1] in ss and dfs(j+1):
                     im[i] = True
                     return True
 
