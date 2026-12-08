@@ -81,8 +81,35 @@ from typing import List
 
 
 class Solution:
+    def using_recur(self, s, wd):
+        sl = len(s)
+        ss = set(wd)
+        im = {}
+        
+        """
+        if a word cannot be found, we can expand previous groups, but cannot contract because we know the contracted words do not exist. Where to start the expansion. Previous group or first group or somewhere in between? All. All possibilities need to be explored.
+        """
+
+        def recur(i):
+            if i == sl:
+                return True
+            
+            if i in im:
+                return im[i]
+            
+            for j in range(i+1, sl+1):
+                if s[i:j] in ss and recur(j):
+                    im[i] = True
+                    return True
+
+            im[i] = False
+            return False
+        
+        return recur(0)
+
+
     def word_break(self, s: str, wordDict: List[str]) -> bool:
-        pass
+        return self.using_recur(s, wordDict)
 
 
 sol = Solution()
