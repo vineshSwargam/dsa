@@ -87,26 +87,26 @@ import traceback
 
 class Solution:
     def using_dp(self, nums):
-        res = float('-inf')
         nl = len(nums)
-        sub = []
+        memo = {}
+        # print(nums)
 
-        def dfs(i, nmax):
-            nonlocal res
+        def dfs(i, j):
             if i == nl:
-                res = max(len(sub), res)
-                return
+                return 0
 
-            if nums[i] > nmax:
-                sub.append(nums[i])
-                dfs(i+1, nums[i])
-                sub.pop()
-            
-            dfs(i+1, nmax)
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            take = 0
+            if j == -1 or nums[i] > nums[j]:
+                take = 1 + dfs(i+1, i)
+            skip = dfs(i+1, j)
+            memo[(i, j)] = max(take, skip)
+            return memo[(i, j)]
         
-        dfs(0, float('-inf'))
-        return res
-    
+        return dfs(0, -1)
+
 
     def length_of_lis(self, nums: List[int]) -> int:
         return self.using_dp(nums)
@@ -121,6 +121,7 @@ random_1000 = [rng.randint(-1000, 1000) for _ in range(1000)]
 random_300 = [rng.randint(0, 20) for _ in range(300)]            # lots of repeats
 
 tests = [
+    ([1, 33, 29, 35, 28, 39, 27, 40, 41, 2, 3, 4, 5, 6, 7], 7),                      # example 1: 1, 2, 3, 7
     ([9,1,4,2,3,3,7], 4),                      # example 1: 1, 2, 3, 7
     ([0,3,1,3,2,3], 4),                        # example 2: 0, 1, 2, 3
     ([5], 1),                                  # one number
@@ -142,13 +143,13 @@ tests = [
     ([3,5,6,2,5,4,19,5,6,7,12], 6),            # 2, 4, 5, 6, 7, 12: restarts low beat the early run
     ([1,1,2,2,3,3], 3),                        # duplicates in a rising list
     (list(range(-500, 500)), 1000),            # max length, all increasing
-    # (list(range(1000, 0, -1)), 1),             # max length, all decreasing
-    # ([0] * 1000, 1),                           # max length, all equal
-    # ([i % 2 for i in range(1000)], 2),         # 0, 1, 0, 1, ...
-    # ([v for i in range(500) for v in (i, -i)], 500),   # 0, 0, 1, -1, 2, -2, ...
-    # (list(range(500, 1000)) + list(range(500)), 500),  # two runs, second one is lower
-    # (random_1000, 59),                         # 1000 random numbers
-    # (random_300, 18),                          # 300 random numbers from 0 to 20
+    (list(range(1000, 0, -1)), 1),             # max length, all decreasing
+    ([0] * 1000, 1),                           # max length, all equal
+    ([i % 2 for i in range(1000)], 2),         # 0, 1, 0, 1, ...
+    ([v for i in range(500) for v in (i, -i)], 500),   # 0, 0, 1, -1, 2, -2, ...
+    (list(range(500, 1000)) + list(range(500)), 500),  # two runs, second one is lower
+    (random_1000, 59),                         # 1000 random numbers
+    (random_300, 18),                          # 300 random numbers from 0 to 20
 ]
 
 def short(xs):
