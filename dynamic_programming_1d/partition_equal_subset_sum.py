@@ -82,6 +82,7 @@ class Solution:
         nl = len(nums)
         # sort for break early when sum exceeds target and to avoid duplicates
         nums.sort()
+        memo = set()
         tot = 0
 
         for n in nums:
@@ -89,33 +90,33 @@ class Solution:
         
         if tot % 2 != 0:
             return False
-
-        def bt(i, sub_sum, sub):
-            if i == nl:
-                return False
-
+        
+        def bt(i, sub_sum):
             if sub_sum == tot/2:
                 return True
         
+            if (i, sub_sum) in memo:
+                return False
+
             for j in range(i, nl):
-                if j>1 and nums[j-1] == nums[j]:
+                if j>i and nums[j-1] == nums[j]:
                     continue
-                new_sum = sub_sum + nums[i]
+                new_sum = sub_sum + nums[j]
+
                 if new_sum > tot/2:
+                    memo.add((j, sub_sum))
                     break # because all subs from hereon will be greater since nums is sorted
 
-                if dfs(i+1, new_sum):
+                elif bt(j+1, new_sum):
                     return True
             
             return False
             
         
         return bt(0, 0)
-            
-
 
     def can_partition(self, nums: List[int]) -> bool:
-        pass
+        return self.using_dp(nums)
 
 
 sol = Solution()
@@ -127,7 +128,7 @@ r2 = [rng.randint(1, 50) for _ in range(31)]
 # (nums, expected)
 tests = [
     ([1,2,3,4], True),                         # example 1: [1,4] and [2,3]
-    # ([1,2,3,4,5], False),                      # example 2: sum 15 is odd
+    ([1,2,3,4,5], False),                      # example 2: sum 15 is odd
     ([1], False),                              # one number can't be split
     ([50], False),
     ([1,1], True),                             # two equal numbers
